@@ -1,7 +1,7 @@
-dumpln([1, 3, 5].into_iterator().reduce(function(accumulator, value) {
+dumpln([42].into_iterator().reduce(function(accumulator, value) {
     return accumulator + value;
 }));
-dumpln([42].into_iterator().reduce(function(accumulator, value) {
+dumpln([1, 3, 5].into_iterator().reduce(function(accumulator, value) {
     return accumulator + value;
 }));
 
@@ -23,8 +23,8 @@ try {
     dumpln(err);
 }
 ################################################################################
-# 9
 # 42
+# 9
 #
 # "invalid function argument count (expected 1, received 2)"
 # "attempted iterator::reduce on an exhausted iterator"

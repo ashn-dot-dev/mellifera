@@ -479,6 +479,7 @@ func NewContext() *Context {
 		{ctx.NewString("map"), BuiltinVectorMap(ctx)},
 		{ctx.NewString("filter"), BuiltinVectorFilter(ctx)},
 		{ctx.NewString("reduce"), BuiltinVectorReduce(ctx)},
+		{ctx.NewString("fold"), BuiltinVectorFold(ctx)},
 		{ctx.NewString("find"), BuiltinVectorFind(ctx)},
 		{ctx.NewString("rfind"), BuiltinVectorRfind(ctx)},
 		{ctx.NewString("slice"), BuiltinVectorSlice(ctx)},
@@ -8574,6 +8575,12 @@ let iterator = type {
         }
         return accumulator;
     },
+    .fold = function(self, accumulator, func) {
+        for x in self {
+            accumulator = func(accumulator, x);
+        }
+        return accumulator;
+    },
     .into_vector = function(self) {
         return vector::init(self);
     },
@@ -9556,6 +9563,23 @@ func BuiltinVectorReduce(ctx *Context) Value {
 		accumulator := self.Get(0).Copy()
 		for _, element := range self.Elements()[1:] {
 			result, err := call(ctx, nil, arguments[1], []Value{accumulator.Copy(), element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+			accumulator = result
+		}
+
+		return moveOrCopy(accumulator), nil
+	})
+}
+
+func BuiltinVectorFold(ctx *Context) Value {
+	return ctx.NewBuiltin("vector::fold", []Type{TVal(VECTOR), TVal(ANY), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Vector)
+		accumulator := arguments[1]
+
+		for _, element := range self.Elements() {
+			result, err := call(ctx, nil, arguments[2], []Value{accumulator.Copy(), element.Copy()})
 			if err != nil {
 				return nil, err
 			}
@@ -11194,7 +11218,7 @@ let add = function(lhs, rhs) {
 	return lhs + rhs;
 };
 return function(iterable) {
-	return iterable.reduce(add);
+	return iterable.fold(0, add);
 };
 	`)
 
@@ -11209,7 +11233,7 @@ func BuiltinMathProduct(ctx *Context) Value {
 		return lhs * rhs;
 	};
 	return function(iterable) {
-		return iterable.reduce(multiply);
+		return iterable.fold(1, multiply);
 	};
 	`)
 
