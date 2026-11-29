@@ -17,6 +17,9 @@ import (
 	"sync"
 	"unicode"
 	"unicode/utf8"
+
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 )
 
 const (
@@ -9203,7 +9206,8 @@ func BuiltinStringToTitle(ctx *Context) Value {
 	return ctx.NewBuiltin("string::to_title", []Type{TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*String)
 
-		return ctx.NewString(strings.Title(strings.ToLower(self.data))), nil
+		c := cases.Title(language.Und)
+		return ctx.NewString(c.String(self.data)), nil
 	})
 }
 
