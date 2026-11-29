@@ -34,7 +34,7 @@ try { vector::init(new bad Map{}); } catch err { println($`vector::init(new bad 
 ################################################################################
 # vector::init(3) is [null, null, null]
 # vector::init([123, 456, 789]) is [123, 456, 789]
-# vector::init({"foo": 123, "bar": 456, "baz": 789}) is [["foo", 123], ["bar", 456], ["baz", 789]]
+# vector::init({"foo": 123, "bar": 456, "baz": 789}) is [{"key": "foo", "value": 123}, {"key": "bar", "value": 456}, {"key": "baz", "value": 789}]
 # vector::init({"foo", "bar", "baz"}) is ["foo", "bar", "baz"]
 # vector::init(counter::init(5)) is [1, 2, 3, 4, 5]
 #
