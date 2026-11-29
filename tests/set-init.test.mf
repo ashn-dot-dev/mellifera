@@ -33,7 +33,7 @@ try { set::init("foo"); } catch err { println($`set::init("foo") produces the er
 try { set::init(new bad Map{}); } catch err { println($`set::init(new bad Map{{}}) produces the error {repr(err)}`); }
 ################################################################################
 # set::init([123, 456, 789]) is {123, 456, 789}
-# set::init({"foo": 123, "bar": 456, "baz": 789}) is {["foo", 123], ["bar", 456], ["baz", 789]}
+# set::init({"foo": 123, "bar": 456, "baz": 789}) is {{"key": "foo", "value": 123}, {"key": "bar", "value": 456}, {"key": "baz", "value": 789}}
 # set::init({"foo", "bar", "baz"}) is {"foo", "bar", "baz"}
 # set::init(counter::init(5)) is {1, 2, 3, 4, 5}
 #
