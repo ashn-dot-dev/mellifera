@@ -9161,7 +9161,7 @@ func BuiltinStringCut(ctx *Context) Value {
 }
 
 func BuiltinStringRepeat(ctx *Context) Value {
-	return ctx.NewBuiltin("string::replace", []Type{TVal(STRING), TVal(NUMBER)}, func(ctx *Context, arguments []Value) (Value, error) {
+	return ctx.NewBuiltin("string::repeat", []Type{TVal(STRING), TVal(NUMBER)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*String)
 		data := []byte(self.data)
 
