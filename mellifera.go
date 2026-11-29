@@ -9315,7 +9315,10 @@ func BuiltinVectorInit(ctx *Context) Value {
 		if valueMap, ok := value.(*Map); ok {
 			result := ctx.NewVectorOrPanic(nil)
 			for _, pair := range valueMap.Pairs() {
-				err := result.Push(ctx.NewVectorOrPanic([]Value{pair.Key.Copy(), pair.Value.Copy()}))
+				err := result.Push(ctx.NewMapOrPanic([]MapPair{
+					{ctx.constStringKey.Copy(), pair.Key.Copy()},
+					{ctx.constStringValue.Copy(), pair.Value.Copy()},
+				}))
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
 				}
