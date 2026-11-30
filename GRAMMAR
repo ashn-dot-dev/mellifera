@@ -69,11 +69,10 @@
                | <expression> "*" <expression>
                | <expression> "/" <expression>
                | <expression> "%" <expression>
-               | <expression> "(" (<expression> ("," <expression>)*)? ","? ")"
+               | <expression> "(" (<expression> ".&"? ("," <expression> ".&"?)*)? ","? ")"
                | <expression> "[" <expression> "]"
                | <expression> "." <identifier>
                | <expression> "::" <identifier>
-               | <expression> ".&"
                | <expression> ".*"
                | <regexp-group>
 
