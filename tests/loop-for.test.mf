@@ -145,7 +145,7 @@ try {
 
 print("\n");
 
-# Validate the for loops close over a new environment with every execution of
+# Validate that for loops close over a new environment with every execution of
 # the loop body.
 
 println("integer for-loop closures");
@@ -157,6 +157,8 @@ for f in fns {
     println(f());
 }
 
+print("\n");
+
 println("vector for-loop closures");
 let fns = [];
 for i in [0, 1, 2] {
@@ -165,6 +167,8 @@ for i in [0, 1, 2] {
 for f in fns {
     println(f());
 }
+
+print("\n");
 
 println("vector for-loop closures");
 let fns = [];
@@ -175,6 +179,8 @@ for f in fns {
     println(f());
 }
 
+print("\n");
+
 println("set for-loop closures");
 let fns = [];
 for i in {0, 1, 2} {
@@ -183,6 +189,8 @@ for i in {0, 1, 2} {
 for f in fns {
     println(f());
 }
+
+print("\n");
 
 println("iterator for-loop closures");
 let T = type extends iterator {
@@ -206,6 +214,144 @@ for f in fns {
     println(f());
 }
 
+print("\n");
+
+# Validate that modifying a collection within a for loops does not change the
+# sequence of iteration.
+
+println("vector value-iteration with mutation");
+
+let v = [1, 2, 3];
+dumpln(v);
+for x in v {
+    v.remove(0);
+    println($`x is {x}`);
+}
+dumpln(v);
+
+print("\n");
+
+let v = [1, 2, 3];
+dumpln(v);
+for x in v {
+    v.pop();
+    println($`x is {x}`);
+}
+dumpln(v);
+
+print("\n");
+
+let v = [1, 2, 3];
+dumpln(v);
+for x in v {
+    v[0] = null;
+    println($`x is {x}`);
+}
+dumpln(v);
+
+print("\n");
+
+println("vector reference-iteration with mutation");
+let v = [{"n": 1}, {"n": 2}, {"n": 3}];
+dumpln(v);
+for x.& in v {
+    v.insert(0, {"n": null});
+    x.n = x.n + 1;
+}
+dumpln(v);
+
+print("\n");
+
+let v = [{"n": 1}, {"n": 2}, {"n": 3}];
+dumpln(v);
+for x.& in v {
+    v.remove(0);
+    println($`x.*.n is {x.*.n}`);
+}
+dumpln(v);
+
+print("\n");
+
+let v = [{"n": 1}, {"n": 2}, {"n": 3}];
+dumpln(v);
+for x.& in v {
+    v.push({"n": null});
+    println($`x.*.n is {x.*.n}`);
+}
+dumpln(v);
+
+print("\n");
+
+let v = [{"n": 1}, {"n": 2}, {"n": 3}];
+dumpln(v);
+for x.& in v {
+    v.pop();
+    println($`x.*.n is {x.*.n}`);
+}
+dumpln(v);
+
+print("\n");
+
+let v = [{"n": 1}, {"n": 2}, {"n": 3}];
+dumpln(v);
+for x.& in v {
+    v[0] = {"n": null};
+    x.n = x.n + 1;
+}
+dumpln(v);
+
+print("\n");
+
+println("map value-iteration with mutation");
+let m = Map{"a": 1, "b": 2, "c": 3};
+dumpln(m);
+for k, v in m {
+    m.insert(k + k, null);
+    println($`k is {repr(k)}, v is {v}`);
+}
+dumpln(m);
+
+print("\n");
+
+let m = Map{"a": 1, "b": 2, "c": 3};
+dumpln(m);
+for k, v in m {
+    m.remove(k);
+    println($`k is {repr(k)}, v is {v}`);
+}
+dumpln(m);
+
+print("\n");
+
+println("map reference-iteration with mutation");
+let m = Map{"a": {"n": 1}, "b": {"n": 2}};
+dumpln(m);
+for k, v.& in m {
+    m.remove(k);
+    v.n = null;
+}
+dumpln(m);
+
+print("\n");
+
+println("set value-iteration with mutation");
+let s = Set{1, 2, 3};
+dumpln(s);
+for x in s {
+    s.insert(x + 10);
+    println($`x is {x}`);
+}
+dumpln(s);
+
+print("\n");
+
+let s = Set{1, 2, 3};
+dumpln(s);
+for x in s {
+    s.remove(x);
+    println($`x is {x}`);
+}
+dumpln(s);
 ################################################################################
 # x is 0
 # x is 1
@@ -264,19 +410,97 @@ for f in fns {
 # 0
 # 1
 # 2
+#
 # vector for-loop closures
 # 0
 # 1
 # 2
+#
 # vector for-loop closures
 # 0
 # 1
 # 2
+#
 # set for-loop closures
 # 0
 # 1
 # 2
+#
 # iterator for-loop closures
 # 0
 # 1
 # 2
+#
+# vector value-iteration with mutation
+# [1, 2, 3]
+# x is 1
+# x is 2
+# x is 3
+# []
+#
+# [1, 2, 3]
+# x is 1
+# x is 2
+# x is 3
+# []
+#
+# [1, 2, 3]
+# x is 1
+# x is 2
+# x is 3
+# [null, 2, 3]
+#
+# vector reference-iteration with mutation
+# [{"n": 1}, {"n": 2}, {"n": 3}]
+# [{"n": null}, {"n": null}, {"n": null}, {"n": 2}, {"n": 3}, {"n": 4}]
+#
+# [{"n": 1}, {"n": 2}, {"n": 3}]
+# x.*.n is 1
+# x.*.n is 2
+# x.*.n is 3
+# []
+#
+# [{"n": 1}, {"n": 2}, {"n": 3}]
+# x.*.n is 1
+# x.*.n is 2
+# x.*.n is 3
+# [{"n": 1}, {"n": 2}, {"n": 3}, {"n": null}, {"n": null}, {"n": null}]
+#
+# [{"n": 1}, {"n": 2}, {"n": 3}]
+# x.*.n is 1
+# x.*.n is 2
+# x.*.n is 3
+# []
+#
+# [{"n": 1}, {"n": 2}, {"n": 3}]
+# [{"n": null}, {"n": 3}, {"n": 4}]
+#
+# map value-iteration with mutation
+# {"a": 1, "b": 2, "c": 3}
+# k is "a", v is 1
+# k is "b", v is 2
+# k is "c", v is 3
+# {"a": 1, "b": 2, "c": 3, "aa": null, "bb": null, "cc": null}
+#
+# {"a": 1, "b": 2, "c": 3}
+# k is "a", v is 1
+# k is "b", v is 2
+# k is "c", v is 3
+# Map{}
+#
+# map reference-iteration with mutation
+# {"a": {"n": 1}, "b": {"n": 2}}
+# Map{}
+#
+# set value-iteration with mutation
+# {1, 2, 3}
+# x is 1
+# x is 2
+# x is 3
+# {1, 2, 3, 11, 12, 13}
+#
+# {1, 2, 3}
+# x is 1
+# x is 2
+# x is 3
+# Set{}

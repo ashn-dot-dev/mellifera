@@ -1381,11 +1381,22 @@ func (self *Vector) Count() int {
 	return len(self.data.elements)
 }
 
+func (self *Vector) elements() []Value {
+	if self.data == nil {
+		return []Value{}
+	}
+
+	return self.data.elements
+}
+
 func (self *Vector) Elements() []Value {
 	if self.data == nil {
 		return []Value{}
 	}
-	return self.data.elements
+
+	elements := make([]Value, len(self.data.elements))
+	copy(elements, self.data.elements)
+	return elements
 }
 
 func (self *Vector) Get(index int) Value {
@@ -5163,10 +5174,10 @@ func (self *AstExpressionAdd) Eval(ctx *Context, env *Environment) (Value, error
 	if lhsVector, lhsIsVector := lhs.(*Vector); lhsIsVector {
 		if rhsVector, rhsIsVector := rhs.(*Vector); rhsIsVector {
 			elements := []Value{}
-			for _, element := range lhsVector.Elements() {
+			for _, element := range lhsVector.elements() {
 				elements = append(elements, element.Copy())
 			}
-			for _, element := range rhsVector.Elements() {
+			for _, element := range rhsVector.elements() {
 				elements = append(elements, element.Copy())
 			}
 			return ctx.NewVectorOrPanic(elements), nil
@@ -6032,19 +6043,30 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 	if error != nil {
 		return ControlFlow{}, error
 	}
-	if self.KIsReference || self.VIsReference {
+
+	isReferenceIteration := self.KIsReference || self.VIsReference
+	if isReferenceIteration {
 		// Reference iteration aliases elements from the original collection.
 		// The collection is specifically *not* copied here, since updates
 		// through referenced values should be observed in that original
 		// collection.
 		collection.CopyOnWrite()
 		markReferenced(collection)
+		// The referenced collection can be safely unmarked here, as collection
+		// is local to this Eval() call, cannot be directly copied, every value
+		// element that is iterated over is created via a Copy() operation, and
+		// any key or value reference to a collection element will not escape
+		// the lexical scope in which it was created.
 		defer unmarkReferenced(collection)
 	} else {
 		// Value iteration iterates over copies of each element, so we iterate
 		// over a shallow copy of the collection to allow modification of that
 		// original collection during iteration.
 		collection = collection.Copy()
+		// The collection can be safely unmarked here, as collection is local
+		// to this Eval() call, cannot be directly copied, and every element
+		// that is iterated over is created via a Copy() operation.
+		defer unmarkUsed(collection)
 	}
 
 	if metaFunction, ok := MetaFunction(ctx, collection, ctx.constStringNext); ok {
@@ -6141,12 +6163,15 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 				ctx.NewStringf("attempted key-value iteration over type %s", quote(collection.Typename())),
 			)
 		}
-		// Save the list of elements so that modification to the collection
-		// during iteration does not change the sequence of iteration.
-		elements := collectionVector.Elements()
-		snapshot := make([]Value, len(elements))
-		copy(snapshot, elements)
-		for _, x := range snapshot {
+		elements := collectionVector.elements()
+		if isReferenceIteration {
+			// Use a separate copy of the vector elements so that modification
+			// to the collection during iteration does not change the sequence
+			// of iteration. Only required for reference iteration, as value
+			// iteration is already iterating over a copy of the collection.
+			elements = collectionVector.Elements()
+		}
+		for _, x := range elements {
 			var k Value = nil
 			if self.KIsReference {
 				k = ctx.newReference(x)
@@ -9129,7 +9154,7 @@ func BuiltinStringJoin(ctx *Context) Value {
 		vector := arguments[1].(*Vector)
 
 		var sb strings.Builder
-		for index, value := range vector.Elements() {
+		for index, value := range vector.elements() {
 			string, ok := value.(*String)
 			if !ok {
 				return nil, NewError(
@@ -9314,7 +9339,7 @@ func BuiltinVectorInit(ctx *Context) Value {
 
 		if valueVector, ok := value.(*Vector); ok {
 			result := ctx.NewVectorOrPanic(nil)
-			for _, element := range valueVector.Elements() {
+			for _, element := range valueVector.elements() {
 				err := result.Push(element.Copy())
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
@@ -9373,7 +9398,7 @@ func BuiltinVectorContains(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 		target := arguments[1]
 
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			if element.Equal(target) {
 				return ctx.NewBoolean(true), nil
 			}
@@ -9465,7 +9490,7 @@ func BuiltinVectorAny(ctx *Context) Value {
 	return ctx.NewBuiltin("vector::any", []Type{TVal(VECTOR), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Vector)
 
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
 			if err != nil {
 				return nil, err
@@ -9489,7 +9514,7 @@ func BuiltinVectorAll(ctx *Context) Value {
 	return ctx.NewBuiltin("vector::all", []Type{TVal(VECTOR), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Vector)
 
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
 			if err != nil {
 				return nil, err
@@ -9514,7 +9539,7 @@ func BuiltinVectorMap(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 
 		mapped := []Value{}
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
 			if err != nil {
 				return nil, err
@@ -9532,7 +9557,7 @@ func BuiltinVectorFilter(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 
 		filtered := []Value{}
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
 			if err != nil {
 				return nil, err
@@ -9565,7 +9590,7 @@ func BuiltinVectorReduce(ctx *Context) Value {
 		}
 
 		accumulator := self.Get(0).Copy()
-		for _, element := range self.Elements()[1:] {
+		for _, element := range self.elements()[1:] {
 			result, err := call(ctx, nil, arguments[1], []Value{accumulator.Copy(), element.Copy()})
 			if err != nil {
 				return nil, err
@@ -9582,7 +9607,7 @@ func BuiltinVectorFold(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 		accumulator := arguments[1]
 
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			result, err := call(ctx, nil, arguments[2], []Value{accumulator.Copy(), element.Copy()})
 			if err != nil {
 				return nil, err
@@ -9599,7 +9624,7 @@ func BuiltinVectorFind(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 		target := arguments[1]
 
-		elements := self.Elements()
+		elements := self.elements()
 		for index := range elements {
 			if elements[index].Equal(target) {
 				return ctx.NewNumber(float64(index)), nil
@@ -9615,7 +9640,7 @@ func BuiltinVectorRfind(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 		target := arguments[1]
 
-		elements := self.Elements()
+		elements := self.elements()
 		for i := range elements {
 			index := len(elements) - i - 1
 			if elements[index].Equal(target) {
@@ -9670,7 +9695,7 @@ func BuiltinVectorReversed(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 
 		elements := []Value{}
-		for _, element := range self.Elements() {
+		for _, element := range self.elements() {
 			elements = append(elements, element.Copy())
 		}
 		slices.Reverse(elements)
@@ -9849,7 +9874,7 @@ func BuiltinMapInit(ctx *Context) Value {
 
 		if valueVector, ok := value.(*Vector); ok {
 			result := ctx.NewMapOrPanic(nil)
-			for _, element := range valueVector.Elements() {
+			for _, element := range valueVector.elements() {
 				elementMap, ok := element.(*Map)
 				if !ok || elementMap.Count() != 2 {
 					return nil, NewError(nil, ctx.NewStringf("expected vector element to be a two element map, received %s", element))
@@ -10119,7 +10144,7 @@ func BuiltinSetInit(ctx *Context) Value {
 
 		if valueVector, ok := value.(*Vector); ok {
 			result := ctx.NewSetOrPanic(nil)
-			for _, element := range valueVector.Elements() {
+			for _, element := range valueVector.elements() {
 				err := result.Insert(element.Copy())
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
@@ -10880,7 +10905,7 @@ func jsonEncode(value Value) (any, error) {
 
 	if x, ok := value.(*Vector); ok {
 		result := []any{}
-		for _, element := range x.Elements() {
+		for _, element := range x.elements() {
 			j, err := jsonEncode(element)
 			if err != nil {
 				return nil, err
@@ -11460,7 +11485,7 @@ func BuiltinUTF8String(ctx *Context) Value {
 
 		if valueVector, ok := value.(*Vector); ok {
 			runes := []rune{}
-			for _, element := range valueVector.Elements() {
+			for _, element := range valueVector.elements() {
 				n, err := ValueAsSafeInteger(element)
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
