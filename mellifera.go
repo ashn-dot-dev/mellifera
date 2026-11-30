@@ -9258,7 +9258,7 @@ func BuiltinRegexpInit(ctx *Context) Value {
 
 		value, err := ctx.NewRegexp(text.data)
 		if err != nil {
-			return nil, err
+			return nil, NewError(nil, ctx.NewString(err.Error()))
 		}
 
 		return value, nil
