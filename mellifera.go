@@ -55,24 +55,36 @@ func escape(s string) string {
 			continue
 		}
 
-		index += size
 		if r == '\t' {
 			sb.WriteString("\\t")
+			index += size
 			continue
 		}
 		if r == '\n' {
 			sb.WriteString("\\n")
+			index += size
 			continue
 		}
 		if r == '"' {
 			sb.WriteString("\\\"")
+			index += size
 			continue
 		}
 		if r == '\\' {
 			sb.WriteString("\\\\")
+			index += size
 			continue
 		}
+		if !unicode.IsPrint(r) {
+			for range size {
+				sb.WriteString(fmt.Sprintf("\\x%02x", s[index]))
+				index += 1
+			}
+			continue
+		}
+
 		sb.WriteRune(r)
+		index += size
 	}
 
 	return sb.String()
