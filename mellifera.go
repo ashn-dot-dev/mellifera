@@ -7452,7 +7452,7 @@ func (self *Parser) ParseExpressionType() (AstExpression, error) {
 		}
 	}
 
-	expression, err := self.ParseExpression()
+	expression, err := self.parseExpression(PRECEDENCE_PREFIX)
 	if err != nil {
 		return nil, err
 	}
@@ -7472,12 +7472,12 @@ func (self *Parser) ParseExpressionNew() (AstExpression, error) {
 	}
 	location := token.Location
 
-	meta, err := self.ParseExpression()
+	meta, err := self.parseExpression(PRECEDENCE_PREFIX)
 	if err != nil {
 		return nil, err
 	}
 
-	expression, err := self.ParseExpression()
+	expression, err := self.parseExpression(PRECEDENCE_PREFIX)
 	if err != nil {
 		return nil, err
 	}
