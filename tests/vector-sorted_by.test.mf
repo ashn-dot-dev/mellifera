@@ -1,4 +1,10 @@
 let compare_nominal = function(lhs, rhs) {
+    if ty::is_number(rhs) and number::is_nan(rhs) {
+        return -1; # [1, 2, 3, NaN]
+    }
+    if ty::is_number(lhs) and number::is_nan(lhs) {
+        return +1; # [1, 2, 3, NaN]
+    }
     if lhs < rhs {
         return -1;
     }
@@ -8,6 +14,12 @@ let compare_nominal = function(lhs, rhs) {
     return 0;
 };
 let compare_reverse = function(lhs, rhs) {
+    if ty::is_number(rhs) and number::is_nan(rhs) {
+        return +1; # [NaN, 3, 2, 1]
+    }
+    if ty::is_number(lhs) and number::is_nan(lhs) {
+        return -1; # [NaN, 3, 2, 1]
+    }
     if lhs < rhs {
         return +1;
     }
@@ -18,6 +30,8 @@ let compare_reverse = function(lhs, rhs) {
 };
 println($`["foo", "bar", "baz"].sorted_by(compare_nominal) is {["foo", "bar", "baz"].sorted_by(compare_nominal)}`);
 println($`["foo", "bar", "baz"].sorted_by(compare_reverse) is {["foo", "bar", "baz"].sorted_by(compare_reverse)}`);
+println($`["foo", NaN, "bar", NaN, "baz"].sorted_by(compare_nominal) is {["foo", NaN, "bar", NaN, "baz"].sorted_by(compare_nominal)}`);
+println($`["foo", NaN, "bar", NaN, "baz"].sorted_by(compare_reverse) is {["foo", NaN, "bar", NaN, "baz"].sorted_by(compare_reverse)}`);
 
 print("\n");
 
@@ -27,11 +41,20 @@ try { vector::sorted_by(Map{"foo": "bar"}.&, compare_nominal); } catch err { dum
 print("\n");
 
 try { println($`["foo", 123, "baz"].sorted_by(compare_nominal) is {["foo", 123, "baz"].sorted_by(compare_nominal)}`); } catch err { dumpln(err); }
+
+print("\n");
+
+let returns_nan = function(lhs, rhs) { return NaN; };
+try { println($`["foo", "bar", "baz"].sorted_by(returns_nan) is {["foo", "bar", "baz"].sorted_by(returns_nan)}`); } catch err { dumpln(err); }
 ################################################################################
 # ["foo", "bar", "baz"].sorted_by(compare_nominal) is ["bar", "baz", "foo"]
 # ["foo", "bar", "baz"].sorted_by(compare_reverse) is ["foo", "baz", "bar"]
+# ["foo", NaN, "bar", NaN, "baz"].sorted_by(compare_nominal) is ["bar", "baz", "foo", NaN, NaN]
+# ["foo", NaN, "bar", NaN, "baz"].sorted_by(compare_reverse) is [NaN, NaN, "foo", "baz", "bar"]
 #
 # "expected vector value for argument 1, received map"
 # "expected vector value for argument 1, received reference"
 #
 # "attempted < operation with types `number` and `string`"
+#
+# "comparison function returns_nan@[vector-sorted_by.test.mf, line 47] returned NaN"

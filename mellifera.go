@@ -1066,8 +1066,13 @@ func (self *Number) IsImmutable() bool {
 func (self *Number) Hash() uint64 {
 	if self.data == 0 {
 		// Special case for IEEE-754 +0 and -0, which are distinct in their bit
-		// representation, but should still compare equal as map keys.
+		// representation, but should compare equal as map keys.
 		return 0
+	}
+	if math.IsNaN(self.data) {
+		// Special case for IEEE-754 NaN, which can have many possible bit
+		// representations, all of which should compare equal as map keys.
+		return 1
 	}
 	return fmix64(math.Float64bits(self.data))
 }
@@ -1076,6 +1081,11 @@ func (self *Number) Equal(other Value) bool {
 	othr, ok := other.(*Number)
 	if !ok {
 		return false
+	}
+	if math.IsNaN(self.data) && math.IsNaN(othr.data) {
+		// Special case for IEEE-754 NaN, which can have many possible bit
+		// representations, all of which should compare equal as map keys.
+		return true
 	}
 	return self.data == othr.data
 }
@@ -1342,16 +1352,29 @@ func (self *Vector) Equal(other Value) bool {
 	}
 
 	if self.Count() != othr.Count() {
+		// ["foo", "bar", "baz"] != ["foo", "bar"]
 		return false
 	}
+	if self.Count() == 0 {
+		// [] == []
+		return true
+	}
 
-	if self.data != nil && othr.data != nil {
-		for i := range self.data.elements {
-			if !self.data.elements[i].Equal(othr.data.elements[i]) {
-				return false
-			}
+	if self.data == othr.data {
+		// Non-empty vectors with the same backing data are structurally equal.
+		//
+		// let x = ["foo", "bar", "baz"];
+		// let y = x; # x and y share backing data
+		return true
+	}
+
+	// Non-empty vectors with separate backing data.
+	for i := range self.data.elements {
+		if !self.data.elements[i].Equal(othr.data.elements[i]) {
+			return false
 		}
 	}
+
 	return true
 }
 
@@ -1962,28 +1985,24 @@ func (self *Map) Equal(other Value) bool {
 	}
 
 	if self.Count() != othr.Count() {
+		// {"foo": 123, "bar": 456} != {"foo": 123}
 		return false
 	}
 	if self.Count() == 0 {
-		// Empty maps.
+		// Map{} == Map{}
 		return true
 	}
 
-	// Non-empty maps - self and othr both have non-nil data.
 	if self.data == othr.data {
-		// Self and other share the same backing map data. Equality depends on
-		// each key and value being equal to itself, which is itself dependent
-		// on whether any nested key or value contains a NaN value.
-		for key, value := range self.data.hmap.entries() {
-			if !key.Equal(key) || !value.Equal(value) {
-				return false
-			}
-		}
+		// Non-empty maps with the same backing data are structurally equal.
+		//
+		// let x = {"foo": 123, "bar": 456};
+		// let y = x; # x and y share backing data
 		return true
 	}
 
-	// Non-empty maps - self and othr both have separate non-nil data.
 	for key, value := range self.data.hmap.entries() {
+		// Non-empty maps with separate backing data.
 		othrValue, ok := othr.Lookup(key)
 		if !ok {
 			return false
@@ -2076,12 +2095,6 @@ func (self *Map) Insert(key, value Value) error {
 
 	if valueReference, ok := value.(*Reference); ok {
 		return fmt.Errorf("attempted map insert with value type reference to %v", valueReference.data.Typename())
-	}
-
-	if keyNumber, ok := key.(*Number); ok {
-		if math.IsNaN(keyNumber.data) {
-			return errors.New("invalid NaN map key")
-		}
 	}
 
 	self.CopyOnWrite()
@@ -2237,28 +2250,24 @@ func (self *Set) Equal(other Value) bool {
 	}
 
 	if self.Count() != othr.Count() {
+		// {"foo", "bar", "baz"} != {"foo", "bar"}
 		return false
 	}
 	if self.Count() == 0 {
-		// Empty sets.
+		// Set{} == Set{}
 		return true
 	}
 
-	// Non-empty sets - self and othr both have non-nil data.
 	if self.data == othr.data {
-		// Self and othr share the same backing set data. Equality depends on
-		// each element being equal to itself, which is itself dependent on
-		// whether any nested elements contain a NaN value.
-		for element := range self.data.hmap.keys() {
-			if !element.Equal(element) {
-				return false
-			}
-		}
+		// Non-empty sets with the same backing data are structurally equal.
+		//
+		// let x = {"foo", "bar", "baz"};
+		// let y = x; # x and y share backing data
 		return true
 	}
 
-	// Non-empty sets - self and othr both have separate non-nil data.
 	for element := range self.data.hmap.keys() {
+		// Non-empty sets with separate backing data.
 		if _, ok := othr.Lookup(element); !ok {
 			return false
 		}
@@ -2345,12 +2354,6 @@ func (self *Set) Insert(value Value) error {
 
 	if valueReference, ok := value.(*Reference); ok {
 		return fmt.Errorf("attempted set insert with element type reference to %v", valueReference.data.Typename())
-	}
-
-	if valueNumber, ok := value.(*Number); ok {
-		if math.IsNaN(valueNumber.data) {
-			return errors.New("invalid NaN set element")
-		}
 	}
 
 	self.CopyOnWrite()
@@ -9738,18 +9741,20 @@ let sort = function(x) {
 			lo_index = lo_index + 1;
 			continue;
 		}
-		if lo[lo_index] < hi[hi_index] {
-			result.push(lo[lo_index]);
+		let lo_value = lo[lo_index];
+		let hi_value = hi[hi_index];
+		if lo_value < hi_value {
+			result.push(lo_value);
 			lo_index = lo_index + 1;
 			continue;
 		}
-		if lo[lo_index] > hi[hi_index] {
+		if lo_value > hi_value {
 			result.push(hi[hi_index]);
 			hi_index = hi_index + 1;
 			continue;
 		}
 		# When equal, take from the lower vector by convention.
-		result.push(lo[lo_index]);
+		result.push(lo_value);
 		lo_index = lo_index + 1;
 	}
 	return result;
@@ -9758,7 +9763,19 @@ return function(self) {
 	if not ty::is_vector(self) {
 		error $"expected vector value for argument 1, received {typename(self)}";
 	}
-	try { return sort(self); } catch err { error err; }
+
+	# NaN values which are unable to be ordered by the comparison operators.
+	# Canonically place NaN values at the end of the sorted vector.
+	let nans = [];
+	let vals = self.filter(function(x) {
+		if x == NaN {
+			nans.push(x);
+			return false;
+		}
+		return true;
+	});
+
+	try { return sort(vals) + nans; } catch err { error err; }
 };
 `)
 
@@ -9790,20 +9807,28 @@ let sort = function(x, compare) {
 			lo_index = lo_index + 1;
 			continue;
 		}
-
-		let cmp = compare(lo[lo_index], hi[hi_index]);
+		let lo_value = lo[lo_index];
+		let hi_value = hi[hi_index];
+		let cmp = compare(lo_value, hi_value);
 		if cmp < 0 {
-			result.push(lo[lo_index]);
+			result.push(lo_value);
 			lo_index = lo_index + 1;
 			continue;
 		}
 		if cmp > 0 {
-			result.push(hi[hi_index]);
+			result.push(hi_value);
 			hi_index = hi_index + 1;
 			continue;
 		}
+		if cmp != 0 {
+			# Catch-all comparator result error assuming NaN was returned.
+			# NaN < 0 is false
+			# NaN > 0 is false
+			# NaN != 0 is true
+			error $"comparison function {compare} returned {repr(cmp)}";
+		}
 		# When equal, take from the lower vector by convention.
-		result.push(lo[lo_index]);
+		result.push(lo_value);
 		lo_index = lo_index + 1;
 	}
 	return result;
@@ -9812,6 +9837,7 @@ return function(self, compare) {
 	if not ty::is_vector(self) {
 		error $"expected vector value for argument 1, received {typename(self)}";
 	}
+
 	try { return sort(self, compare); } catch err { error err; }
 };
 `)
