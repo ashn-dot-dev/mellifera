@@ -26,7 +26,7 @@ try { dumpln( println         == dumpln          ); } catch err { dumpln(err); }
 
 print("\n");
 
-# NaN values should never compare equal, even with the same structural shape.
+# NaN compare equal with the == operator in order to allow structural equality.
 println($`NaN == NaN is {NaN == NaN}`);
 println($`[NaN] == [NaN] is {[NaN] == [NaN]}`);
 println($`{{"foo": NaN}} == {{"foo": NaN}} is { {"foo": NaN} == {"foo": NaN} }`);
@@ -98,18 +98,18 @@ println($`fx == fy is {fx == fy}`);
 # true
 # false
 #
-# NaN == NaN is false
-# [NaN] == [NaN] is false
-# {"foo": NaN} == {"foo": NaN} is false
+# NaN == NaN is true
+# [NaN] == [NaN] is true
+# {"foo": NaN} == {"foo": NaN} is true
 # x is NaN
 # y is NaN
-# x == y is false
+# x == y is true
 # x is [NaN]
 # y is [NaN]
-# x == y is false
+# x == y is true
 # x is {"foo": NaN}
 # y is {"foo": NaN}
-# x == y is false
+# x == y is true
 #
 # x is {"foo": 123, "bar": 456}
 # y is {"bar": 456, "foo": 123}
