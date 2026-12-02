@@ -450,7 +450,7 @@ Mellifera is written in Go and requires Go version 1.26 or later. The core
 language is implemented in the `mellifera` package found in `mellifera.go`,
 with the Mellifera CLI interpreter, `mf`, found in `cmd/mf/mf.go`. Mellifera is
 also supported in the browser via [WebAssembly](https://webassembly.org), with
-the Wasm interpreter in found in `cmd/wasm/wasm.go`.
+the Wasm interpreter found in `cmd/wasm/wasm.go`.
 
 ```
 make build   # build standalone interpreter executable
