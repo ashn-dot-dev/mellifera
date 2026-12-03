@@ -319,6 +319,29 @@ func (ctx *Context) callMetaWithSelf(location *SourceLocation, metaFunction Valu
 	return result, err
 }
 
+func (ctx *Context) ValueIntoString(location *SourceLocation, value Value) (*String, error) {
+	if metaFunction, ok := MetaFunction(ctx, value, ctx.constStringIntoString); ok {
+		result, err := ctx.callMetaWithSelf(location, metaFunction, value)
+		if err != nil {
+			return nil, err
+		}
+		resultString, ok := result.(*String)
+		if !ok {
+			return nil, NewError(
+				nil,
+				ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
+			)
+		}
+		return resultString.Copy().(*String), nil
+	}
+
+	if valueString, ok := value.(*String); ok {
+		return valueString.Copy().(*String), nil
+	}
+
+	return ctx.NewString(value.String()), nil
+}
+
 type CombEncoder struct {
 	w           io.Writer
 	err         error // Internal sticky error.
@@ -4002,28 +4025,11 @@ func (self *AstExpressionTemplate) Eval(ctx *Context, env *Environment) (Value, 
 			return nil, err
 		}
 
-		if metaFunction, ok := MetaFunction(ctx, value, ctx.constStringIntoString); ok {
-			result, err := ctx.callMetaWithSelf(element.ExpressionLocation(), metaFunction, value)
-			if err != nil {
-				return nil, err
-			}
-			resultString, ok := result.(*String)
-			if !ok {
-				return nil, NewError(
-					element.ExpressionLocation(),
-					ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
-				)
-			}
-			output = append(output, resultString.data...)
-			continue
+		s, err := ctx.ValueIntoString(element.ExpressionLocation(), value)
+		if err != nil {
+			return nil, err
 		}
-
-		if s, ok := value.(*String); ok {
-			output = append(output, s.data...)
-			continue
-		}
-
-		output = append(output, []byte(value.String())...)
+		output = append(output, s.data...)
 	}
 	return ctx.NewString(string(output)), nil
 }
@@ -8971,28 +8977,7 @@ func BuiltinNumberCeil(ctx *Context) Value {
 
 func BuiltinStringInit(ctx *Context) Value {
 	return ctx.NewBuiltin("string::init", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		value := arguments[0]
-
-		if metaFunction, ok := MetaFunction(ctx, value, ctx.constStringIntoString); ok {
-			result, err := ctx.callMetaWithSelf(nil, metaFunction, value)
-			if err != nil {
-				return nil, err
-			}
-			resultString, ok := result.(*String)
-			if !ok {
-				return nil, NewError(
-					nil,
-					ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
-				)
-			}
-			return resultString.Copy(), nil
-		}
-
-		if valueString, ok := value.(*String); ok {
-			return valueString.Copy(), nil
-		}
-
-		return ctx.NewString(value.String()), nil
+		return ctx.ValueIntoString(nil, arguments[0])
 	})
 }
 
@@ -10429,112 +10414,44 @@ func BuiltinDumpln(ctx *Context) Value {
 
 func BuiltinPrint(ctx *Context) Value {
 	return ctx.NewBuiltin("print", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		if metaFunction, ok := MetaFunction(ctx, arguments[0], ctx.constStringIntoString); ok {
-			result, err := ctx.callMetaWithSelf(nil, metaFunction, arguments[0])
-			if err != nil {
-				return nil, err
-			}
-			resultString, ok := result.(*String)
-			if !ok {
-				return nil, NewError(
-					nil,
-					ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
-				)
-			}
-			fmt.Fprintf(ctx.Stdout, "%s", resultString.data)
-			return ctx.NewNull(), nil
+		s, err := ctx.ValueIntoString(nil, arguments[0])
+		if err != nil {
+			return nil, err
 		}
-
-		if string, ok := arguments[0].(*String); ok {
-			fmt.Fprintf(ctx.Stdout, "%s", string.data)
-			return ctx.NewNull(), nil
-		}
-
-		fmt.Fprintf(ctx.Stdout, "%v", arguments[0])
+		fmt.Fprintf(ctx.Stdout, "%s", s.data)
 		return ctx.NewNull(), nil
 	})
 }
 
 func BuiltinPrintln(ctx *Context) Value {
 	return ctx.NewBuiltin("println", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		if metaFunction, ok := MetaFunction(ctx, arguments[0], ctx.constStringIntoString); ok {
-			result, err := ctx.callMetaWithSelf(nil, metaFunction, arguments[0])
-			if err != nil {
-				return nil, err
-			}
-			resultString, ok := result.(*String)
-			if !ok {
-				return nil, NewError(
-					nil,
-					ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
-				)
-			}
-			fmt.Fprintf(ctx.Stdout, "%s\n", resultString.data)
-			return ctx.NewNull(), nil
+		s, err := ctx.ValueIntoString(nil, arguments[0])
+		if err != nil {
+			return nil, err
 		}
-
-		if string, ok := arguments[0].(*String); ok {
-			fmt.Fprintf(ctx.Stdout, "%s\n", string.data)
-			return ctx.NewNull(), nil
-		}
-
-		fmt.Fprintf(ctx.Stdout, "%v\n", arguments[0])
+		fmt.Fprintf(ctx.Stdout, "%s\n", s.data)
 		return ctx.NewNull(), nil
 	})
 }
 
 func BuiltinEprint(ctx *Context) Value {
 	return ctx.NewBuiltin("eprint", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		if metaFunction, ok := MetaFunction(ctx, arguments[0], ctx.constStringIntoString); ok {
-			result, err := ctx.callMetaWithSelf(nil, metaFunction, arguments[0])
-			if err != nil {
-				return nil, err
-			}
-			resultString, ok := result.(*String)
-			if !ok {
-				return nil, NewError(
-					nil,
-					ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
-				)
-			}
-			fmt.Fprintf(ctx.Stderr, "%s", resultString.data)
-			return ctx.NewNull(), nil
+		s, err := ctx.ValueIntoString(nil, arguments[0])
+		if err != nil {
+			return nil, err
 		}
-
-		if string, ok := arguments[0].(*String); ok {
-			fmt.Fprintf(ctx.Stderr, "%s", string.data)
-			return ctx.NewNull(), nil
-		}
-
-		fmt.Fprintf(ctx.Stderr, "%v", arguments[0])
+		fmt.Fprintf(ctx.Stderr, "%s", s.data)
 		return ctx.NewNull(), nil
 	})
 }
 
 func BuiltinEprintln(ctx *Context) Value {
 	return ctx.NewBuiltin("eprintln", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		if metaFunction, ok := MetaFunction(ctx, arguments[0], ctx.constStringIntoString); ok {
-			result, err := ctx.callMetaWithSelf(nil, metaFunction, arguments[0])
-			if err != nil {
-				return nil, err
-			}
-			resultString, ok := result.(*String)
-			if !ok {
-				return nil, NewError(
-					nil,
-					ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
-				)
-			}
-			fmt.Fprintf(ctx.Stderr, "%s\n", resultString.data)
-			return ctx.NewNull(), nil
+		s, err := ctx.ValueIntoString(nil, arguments[0])
+		if err != nil {
+			return nil, err
 		}
-
-		if string, ok := arguments[0].(*String); ok {
-			fmt.Fprintf(ctx.Stderr, "%s\n", string.data)
-			return ctx.NewNull(), nil
-		}
-
-		fmt.Fprintf(ctx.Stderr, "%v\n", arguments[0])
+		fmt.Fprintf(ctx.Stderr, "%s\n", s.data)
 		return ctx.NewNull(), nil
 	})
 }
