@@ -177,6 +177,58 @@ func BuiltinInputln(ctx *mellifera.Context) mellifera.Value {
 	})
 }
 
+func BuiltinDebug(ctx *mellifera.Context) mellifera.Value {
+	return ctx.NewBuiltin("debug", []mellifera.Type{
+		mellifera.TVal(mellifera.ANY),
+	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
+		lookup, ok := os.LookupEnv("MELLIFERA_DEBUG")
+		if !ok {
+			return ctx.NewNull(), nil
+		}
+
+		// Debug enabled with:
+		//
+		// MELLIFERA_DEBUG=1
+		// MELLIFERA_DEBUG=true
+		if !(lookup == "1" || lookup == "true") {
+			return ctx.NewNull(), nil
+		}
+
+		s, err := ctx.ValueIntoString(nil, arguments[0])
+		if err != nil {
+			return nil, err
+		}
+		fmt.Fprintf(ctx.Stderr, "%s", s.Data())
+		return ctx.NewNull(), nil
+	})
+}
+
+func BuiltinDebugln(ctx *mellifera.Context) mellifera.Value {
+	return ctx.NewBuiltin("debugln", []mellifera.Type{
+		mellifera.TVal(mellifera.ANY),
+	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
+		lookup, ok := os.LookupEnv("MELLIFERA_DEBUG")
+		if !ok {
+			return ctx.NewNull(), nil
+		}
+
+		// Debug enabled with:
+		//
+		// MELLIFERA_DEBUG=1
+		// MELLIFERA_DEBUG=true
+		if !(lookup == "1" || lookup == "true") {
+			return ctx.NewNull(), nil
+		}
+
+		s, err := ctx.ValueIntoString(nil, arguments[0])
+		if err != nil {
+			return nil, err
+		}
+		fmt.Fprintf(ctx.Stderr, "%s\n", s.Data())
+		return ctx.NewNull(), nil
+	})
+}
+
 func BuiltinEnvGet(ctx *mellifera.Context) mellifera.Value {
 	return ctx.NewBuiltin("env::get", []mellifera.Type{
 		mellifera.TVal(mellifera.STRING),
@@ -531,6 +583,7 @@ func evalFile(ctx *mellifera.Context, path string) (mellifera.Value, error) {
 }
 
 func mfenv(w io.Writer) {
+	fmt.Fprintf(w, "MELLIFERA_DEBUG=%s\n", os.Getenv("MELLIFERA_DEBUG"))
 	fmt.Fprintf(w, "MELLIFERA_HOME=%s\n", os.Getenv("MELLIFERA_HOME"))
 	fmt.Fprintf(w, "MELLIFERA_SEARCH_PATH=%s\n", os.Getenv("MELLIFERA_SEARCH_PATH"))
 }
@@ -680,6 +733,8 @@ func main() {
 	ctx.BaseEnvironment.Let("import", BuiltinImport(ctx))
 	ctx.BaseEnvironment.Let("input", BuiltinInput(ctx))
 	ctx.BaseEnvironment.Let("inputln", BuiltinInputln(ctx))
+	ctx.BaseEnvironment.Let("debug", BuiltinDebug(ctx))
+	ctx.BaseEnvironment.Let("debugln", BuiltinDebugln(ctx))
 	ctx.BaseEnvironment.Let("env", ctx.NewMapOrPanic([]mellifera.MapPair{
 		{ctx.NewString("get"), BuiltinEnvGet(ctx)},
 		{ctx.NewString("set"), BuiltinEnvSet(ctx)},
