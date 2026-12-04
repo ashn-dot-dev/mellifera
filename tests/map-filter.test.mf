@@ -1,0 +1,21 @@
+for x in {1: "a", 2: "b", 3: "c"}.filter(function(x) { return x.key % 2 != 0; }) {
+    dumpln(x);
+}
+
+print("\n");
+
+let boom = function(x) { return "boom"; };
+try { {1: "a", 2: "b", 3: "c"}.filter(boom); } catch err { dumpln(err); }
+
+# Ensure map elements are of the form {.key = KEY, .value = VALUE}
+{1: "a", 2: "b", 3: "c"}.filter(function(x) {
+    assert(x.count() == 2);
+    assert(x.contains("key"));
+    assert(x.contains("value"));
+    return true;
+});
+################################################################################
+# 1
+# 3
+#
+# "expected function boom@[map-filter.test.mf, line 7] to return a boolean (received string \"boom\")"
