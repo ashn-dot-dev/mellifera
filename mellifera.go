@@ -547,6 +547,12 @@ func NewContext() *Context {
 		{ctx.NewString("contains"), BuiltinSetContains(ctx)},
 		{ctx.NewString("insert"), BuiltinSetInsert(ctx)},
 		{ctx.NewString("remove"), BuiltinSetRemove(ctx)},
+		{ctx.NewString("any"), BuiltinSetAny(ctx)},
+		{ctx.NewString("all"), BuiltinSetAll(ctx)},
+		{ctx.NewString("map"), BuiltinSetMap(ctx)},
+		{ctx.NewString("filter"), BuiltinSetFilter(ctx)},
+		{ctx.NewString("reduce"), BuiltinSetReduce(ctx)},
+		{ctx.NewString("fold"), BuiltinSetFold(ctx)},
 		{ctx.NewString("union"), ctx.NewNull()},         // deferred instantiation
 		{ctx.NewString("intersection"), ctx.NewNull()},  // deferred instantiation
 		{ctx.NewString("difference"), ctx.NewNull()},    // deferred instantiation
@@ -10264,6 +10270,136 @@ func BuiltinSetRemove(ctx *Context) Value {
 		}
 
 		return lookup.Copy(), nil
+	})
+}
+
+func BuiltinSetAny(ctx *Context) Value {
+	return ctx.NewBuiltin("set::any", []Type{TVal(SET), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Set)
+
+		for _, element := range self.Elements() {
+			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+
+			resultBoolean, ok := result.(*Boolean)
+			if !ok {
+				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+			}
+
+			if resultBoolean.data {
+				return ctx.NewBoolean(true), nil
+			}
+		}
+
+		return ctx.NewBoolean(false), nil
+	})
+}
+
+func BuiltinSetAll(ctx *Context) Value {
+	return ctx.NewBuiltin("set::all", []Type{TVal(SET), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Set)
+
+		for _, element := range self.Elements() {
+			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+
+			resultBoolean, ok := result.(*Boolean)
+			if !ok {
+				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+			}
+
+			if !resultBoolean.data {
+				return ctx.NewBoolean(false), nil
+			}
+		}
+
+		return ctx.NewBoolean(true), nil
+	})
+}
+
+func BuiltinSetMap(ctx *Context) Value {
+	return ctx.NewBuiltin("set::map", []Type{TVal(SET), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Set)
+
+		mapped := []Value{}
+		for _, element := range self.Elements() {
+			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+
+			mapped = append(mapped, result.Copy())
+		}
+
+		return ctx.NewSetOrPanic(mapped), nil
+	})
+}
+
+func BuiltinSetFilter(ctx *Context) Value {
+	return ctx.NewBuiltin("set::filter", []Type{TVal(SET), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Set)
+
+		filtered := []Value{}
+		for _, element := range self.Elements() {
+			result, err := call(ctx, nil, arguments[1], []Value{element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+
+			resultBoolean, ok := result.(*Boolean)
+			if !ok {
+				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+			}
+
+			if resultBoolean.data {
+				filtered = append(filtered, element.Copy())
+			}
+		}
+
+		return ctx.NewSetOrPanic(filtered), nil
+	})
+}
+
+func BuiltinSetReduce(ctx *Context) Value {
+	return ctx.NewBuiltin("set::reduce", []Type{TVal(SET), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Set)
+
+		if self.Count() == 0 {
+			return nil, NewError(nil, ctx.NewStringf("attempted set::reduce on an empty set"))
+		}
+
+		elements := self.Elements()
+		accumulator := elements[0]
+		for _, element := range elements[1:] {
+			result, err := call(ctx, nil, arguments[1], []Value{accumulator.Copy(), element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+			accumulator = result
+		}
+
+		return moveOrCopy(accumulator), nil
+	})
+}
+
+func BuiltinSetFold(ctx *Context) Value {
+	return ctx.NewBuiltin("set::fold", []Type{TVal(SET), TVal(ANY), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Set)
+		accumulator := arguments[1]
+
+		for _, element := range self.Elements() {
+			result, err := call(ctx, nil, arguments[2], []Value{accumulator.Copy(), element.Copy()})
+			if err != nil {
+				return nil, err
+			}
+			accumulator = result
+		}
+
+		return moveOrCopy(accumulator), nil
 	})
 }
 

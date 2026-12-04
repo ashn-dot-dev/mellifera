@@ -1,0 +1,27 @@
+dumpln(Set{}.fold(100, function(accumulator, value) {
+    return accumulator + value;
+}));
+dumpln({42}.fold(100, function(accumulator, value) {
+    return accumulator + value;
+}));
+dumpln({1, 3, 5}.fold(100, function(accumulator, value) {
+    return accumulator + value;
+}));
+
+print("\n");
+
+try { {1, 3, 5}.reduce(function(nope) { }); } catch err { dumpln(err); }
+try {
+    {1, "foo"}.reduce(function(accumulator, value) {
+        return accumulator + value;
+    });
+} catch err {
+    dumpln(err);
+}
+################################################################################
+# 100
+# 142
+# 109
+#
+# "invalid function argument count (expected 1, received 2)"
+# "attempted + operation with types `number` and `string`"
