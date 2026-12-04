@@ -1,0 +1,24 @@
+dumpln(Map{}.all(function(x) { return x.key < 5; }));
+dumpln({1: "a", 2: "b", 3: "c"}.all(function(x) { return x.key < 5; }));
+dumpln({1: "a", 2: "b", 3: "c", 4: "d"}.all(function(x) { return x.key < 5; }));
+dumpln({1: "a", 2: "b", 3: "c", 4: "d", 5: "e"}.all(function(x) { return x.key < 5; }));
+
+print("\n");
+
+let boom = function(x) { return "boom"; };
+try { {1: "a", 2: "b", 3: "c"}.all(boom); } catch err { dumpln(err); }
+
+# Ensure map elements are of the form {.key = KEY, .value = VALUE}
+{1: "a", 2: "b", 3: "c"}.all(function(x) {
+    assert(x.count() == 2);
+    assert(x.contains("key"));
+    assert(x.contains("value"));
+    return true;
+});
+################################################################################
+# true
+# true
+# true
+# false
+#
+# "expected function boom@[map-all.test.mf, line 8] to return a boolean (received string \"boom\")"

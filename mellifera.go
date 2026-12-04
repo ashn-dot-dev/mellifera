@@ -533,6 +533,10 @@ func NewContext() *Context {
 		{ctx.NewString("contains"), BuiltinMapContains(ctx)},
 		{ctx.NewString("insert"), BuiltinMapInsert(ctx)},
 		{ctx.NewString("remove"), BuiltinMapRemove(ctx)},
+		{ctx.NewString("any"), BuiltinMapAny(ctx)},
+		{ctx.NewString("all"), BuiltinMapAll(ctx)},
+		{ctx.NewString("map"), BuiltinMapMap(ctx)},
+		{ctx.NewString("filter"), BuiltinMapFilter(ctx)},
 		{ctx.NewString("get"), BuiltinMapGet(ctx)},
 		{ctx.NewString("keys"), BuiltinMapKeys(ctx)},
 		{ctx.NewString("values"), BuiltinMapValues(ctx)},
@@ -9601,7 +9605,7 @@ func BuiltinVectorReduce(ctx *Context) Value {
 			if err != nil {
 				return nil, err
 			}
-			accumulator = result
+			accumulator = moveOrCopy(result)
 		}
 
 		return moveOrCopy(accumulator), nil
@@ -9618,7 +9622,7 @@ func BuiltinVectorFold(ctx *Context) Value {
 			if err != nil {
 				return nil, err
 			}
-			accumulator = result
+			accumulator = moveOrCopy(result)
 		}
 
 		return moveOrCopy(accumulator), nil
@@ -10021,6 +10025,127 @@ func BuiltinMapRemove(ctx *Context) Value {
 	})
 }
 
+func BuiltinMapAny(ctx *Context) Value {
+	return ctx.NewBuiltin("map::any", []Type{TVal(MAP), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Map)
+
+		for _, element := range self.Pairs() {
+			result, err := call(ctx, nil, arguments[1], []Value{
+				ctx.NewMapOrPanic([]MapPair{
+					{ctx.constStringKey.Copy(), element.Key.Copy()},
+					{ctx.constStringValue.Copy(), element.Value.Copy()},
+				}),
+			})
+			if err != nil {
+				return nil, err
+			}
+
+			resultBoolean, ok := result.(*Boolean)
+			if !ok {
+				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+			}
+
+			if resultBoolean.data {
+				return ctx.NewBoolean(true), nil
+			}
+		}
+
+		return ctx.NewBoolean(false), nil
+	})
+}
+
+func BuiltinMapAll(ctx *Context) Value {
+	return ctx.NewBuiltin("map::all", []Type{TVal(MAP), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Map)
+
+		for _, element := range self.Pairs() {
+			result, err := call(ctx, nil, arguments[1], []Value{
+				ctx.NewMapOrPanic([]MapPair{
+					{ctx.constStringKey.Copy(), element.Key.Copy()},
+					{ctx.constStringValue.Copy(), element.Value.Copy()},
+				}),
+			})
+			if err != nil {
+				return nil, err
+			}
+
+			resultBoolean, ok := result.(*Boolean)
+			if !ok {
+				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+			}
+
+			if !resultBoolean.data {
+				return ctx.NewBoolean(false), nil
+			}
+		}
+
+		return ctx.NewBoolean(true), nil
+	})
+}
+
+func BuiltinMapMap(ctx *Context) Value {
+	return ctx.NewBuiltin("map::map", []Type{TVal(MAP), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Map)
+
+		mapped := []MapPair{}
+		for _, element := range self.Pairs() {
+			result, err := call(ctx, nil, arguments[1], []Value{
+				ctx.NewMapOrPanic([]MapPair{
+					{ctx.constStringKey.Copy(), element.Key.Copy()},
+					{ctx.constStringValue.Copy(), element.Value.Copy()},
+				}),
+			})
+			if err != nil {
+				return nil, err
+			}
+
+			resultMap, ok := result.(*Map)
+			if !ok || resultMap.Count() != 2 {
+				return nil, NewError(nil, ctx.NewStringf("%s must return a two element map, received %s", arguments[1]))
+			}
+			resultKey, resultHasKey := resultMap.Lookup(ctx.constStringKey)
+			resultValue, resultHasValue := resultMap.Lookup(ctx.constStringValue)
+			if !resultHasKey || !resultHasValue {
+				return nil, NewError(nil, ctx.NewStringf("expected %s return value to be a two element map with keys %s and %s, received %s", arguments[1], ctx.constStringKey, ctx.constStringValue, result))
+			}
+
+			mapped = append(mapped, MapPair{resultKey.Copy(), resultValue.Copy()})
+		}
+
+		return ctx.NewMapOrPanic(mapped), nil
+	})
+}
+
+func BuiltinMapFilter(ctx *Context) Value {
+	return ctx.NewBuiltin("map::filter", []Type{TVal(MAP), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Map)
+
+		filtered := []MapPair{}
+		for _, element := range self.Pairs() {
+			result, err := call(ctx, nil, arguments[1], []Value{
+				ctx.NewMapOrPanic([]MapPair{
+					{ctx.constStringKey.Copy(), element.Key.Copy()},
+					{ctx.constStringValue.Copy(), element.Value.Copy()},
+				}),
+			})
+			if err != nil {
+				return nil, err
+			}
+
+			resultBoolean, ok := result.(*Boolean)
+			if !ok {
+				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+			}
+
+			if resultBoolean.data {
+				filtered = append(filtered, MapPair{element.Key.Copy(), element.Value.Copy()})
+			}
+		}
+
+		return ctx.NewMapOrPanic(filtered), nil
+	})
+}
+
 func BuiltinMapGet(ctx *Context) Value {
 	return ctx.NewBuiltin("map::get", []Type{TVal(MAP), TVal(ANY), TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Map)
@@ -10379,7 +10504,7 @@ func BuiltinSetReduce(ctx *Context) Value {
 			if err != nil {
 				return nil, err
 			}
-			accumulator = result
+			accumulator = moveOrCopy(result)
 		}
 
 		return moveOrCopy(accumulator), nil
@@ -10396,7 +10521,7 @@ func BuiltinSetFold(ctx *Context) Value {
 			if err != nil {
 				return nil, err
 			}
-			accumulator = result
+			accumulator = moveOrCopy(result)
 		}
 
 		return moveOrCopy(accumulator), nil

@@ -1,0 +1,15 @@
+for k, v in {1: "a", 2: "b", 3: "c"}.map(function(x) { return {.key = x.key * x.key, .value = x.value.repeat(2)}; }) {
+    println($`k={repr(k)}, v={repr(v)}`);
+}
+
+# Ensure map elements are of the form {.key = KEY, .value = VALUE}
+{1: "a", 2: "b", 3: "c"}.map(function(x) {
+    assert(x.count() == 2);
+    assert(x.contains("key"));
+    assert(x.contains("value"));
+    return x;
+});
+################################################################################
+# k=1, v="aa"
+# k=4, v="bb"
+# k=9, v="cc"
