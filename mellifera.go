@@ -10101,7 +10101,7 @@ func BuiltinMapMap(ctx *Context) Value {
 
 			resultMap, ok := result.(*Map)
 			if !ok || resultMap.Count() != 2 {
-				return nil, NewError(nil, ctx.NewStringf("%s must return a two element map, received %s", arguments[1]))
+				return nil, NewError(nil, ctx.NewStringf("%s must return a two element map, received %s", arguments[1], result))
 			}
 			resultKey, resultHasKey := resultMap.Lookup(ctx.constStringKey)
 			resultValue, resultHasValue := resultMap.Lookup(ctx.constStringValue)
