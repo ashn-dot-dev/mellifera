@@ -1,0 +1,47 @@
+println($"re::match_all(\"foobar\", r`foo`) is {re::match_all("foobar", r`foo`)}");
+println($"re::match_all(\"foobar\", r`^foo`) is {re::match_all("foobar", r`^foo`)}");
+println($"re::match_all(\"foobar\", r`^foo$`) is {re::match_all("foobar", r`^foo$`)}");
+println($"re::match_all(\"Isaac Newton, physicist\", r`(\\w+) (\\w+)`) is {re::match_all("Isaac Newton, physicist", r`(\\w+) (\\w+)`)}");
+
+println($"re::match_all(\"foobarfoo\", r`foo`) is {re::match_all("foobarfoo", r`foo`)}");
+println($"re::match_all(\"foobarfoo\", r`^foo`) is {re::match_all("foobarfoo", r`^foo`)}");
+println($"re::match_all(\"foobarfoo\", r`^foo$`) is {re::match_all("foobarfoo", r`^foo$`)}");
+
+println($"re::match_all(\"abcacabcadc\", r`a(b)?c`) is {re::match_all("abcacabcadc", r`a(b)?c`)}");
+
+print("\n");
+
+# Test multiline matching, should match the first r`ba.` i.e. "bar" after the newline.
+println($"re::match_all(\"foo\\nbar\\nbaz\\nqux\", r`ba.`) is {re::match_all("foo\nbar\nbaz\nqux", r`ba.`)}");
+
+print("\n");
+
+# Test matching where one capture group did not capture a value.
+println($"re::match_all(\"foobar\", r`foo((bar)|(baz))`) is {re::match_all("foobar", r`foo((bar)|(baz))`)}");
+
+print("\n");
+
+# None of these should work as the $N captures in the environment are not
+# updated by re::match_all().
+try { $0; } catch err { println($`$0 produces: {err}`); }
+try { $1; } catch err { println($`$1 produces: {err}`); }
+try { $2; } catch err { println($`$2 produces: {err}`); }
+try { $3; } catch err { println($`$3 produces: {err}`); }
+################################################################################
+# re::match_all("foobar", r`foo`) is [["foo"]]
+# re::match_all("foobar", r`^foo`) is [["foo"]]
+# re::match_all("foobar", r`^foo$`) is []
+# re::match_all("Isaac Newton, physicist", r`(\w+) (\w+)`) is []
+# re::match_all("foobarfoo", r`foo`) is [["foo"], ["foo"]]
+# re::match_all("foobarfoo", r`^foo`) is [["foo"]]
+# re::match_all("foobarfoo", r`^foo$`) is []
+# re::match_all("abcacabcadc", r`a(b)?c`) is [["abc", "b"], ["ac", null], ["abc", "b"]]
+#
+# re::match_all("foo\nbar\nbaz\nqux", r`ba.`) is [["bar"], ["baz"]]
+#
+# re::match_all("foobar", r`foo((bar)|(baz))`) is [["foobar", "bar", "bar", null]]
+#
+# $0 produces: regular expression did not match
+# $1 produces: regular expression did not match
+# $2 produces: regular expression did not match
+# $3 produces: regular expression did not match
