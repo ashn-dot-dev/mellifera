@@ -1,0 +1,47 @@
+println($"r`foo`.match_all(\"foobar\") is {r`foo`.match_all("foobar")}");
+println($"r`^foo`.match_all(\"foobar\") is {r`^foo`.match_all("foobar")}");
+println($"r`^foo$`.match_all(\"foobar\") is {r`^foo$`.match_all("foobar")}");
+println($"r`(\\w+) (\\w+)`.match_all(\"Isaac Newton, physicist\") is {r`(\w+) (\w+)`.match_all("Isaac Newton, physicist")}");
+
+println($"r`foo`.match_all(\"foobarfoo\") is {r`foo`.match_all("foobarfoo")}");
+println($"r`^foo`.match_all(\"foobarfoo\") is {r`^foo`.match_all("foobarfoo")}");
+println($"r`^foo$`.match_all(\"foobarfoo\") is {r`^foo$`.match_all("foobarfoo")}");
+
+println($"r`a(b)?c`.match_all(\"abcacabcadc\") is {r`a(b)?c`.match_all("abcacabcadc")}");
+
+print("\n");
+
+# Test multiline matching, should match the "bar" and "baz" after the newline.
+println($"r`ba.`.match_all(\"foo\\nbar\\nbaz\\nqux\") is {r`ba.`.match_all("foo\nbar\nbaz\nqux")}");
+
+print("\n");
+
+# Test matching where one capture group did not capture a value.
+println($"r`foo((bar)|(baz))`.match_all(\"foobarfoobaz\") is {r`foo((bar)|(baz))`.match_all("foobarfoobaz")}");
+
+print("\n");
+
+# None of these should work as the $N captures in the environment are not
+# updated by regexp::match_all().
+try { $0; } catch err { println($`$0 produces: {err}`); }
+try { $1; } catch err { println($`$1 produces: {err}`); }
+try { $2; } catch err { println($`$2 produces: {err}`); }
+try { $3; } catch err { println($`$3 produces: {err}`); }
+################################################################################
+# r`foo`.match_all("foobar") is [["foo"]]
+# r`^foo`.match_all("foobar") is [["foo"]]
+# r`^foo$`.match_all("foobar") is []
+# r`(\w+) (\w+)`.match_all("Isaac Newton, physicist") is [["Isaac Newton", "Isaac", "Newton"]]
+# r`foo`.match_all("foobarfoo") is [["foo"], ["foo"]]
+# r`^foo`.match_all("foobarfoo") is [["foo"]]
+# r`^foo$`.match_all("foobarfoo") is []
+# r`a(b)?c`.match_all("abcacabcadc") is [["abc", "b"], ["ac", null], ["abc", "b"]]
+#
+# r`ba.`.match_all("foo\nbar\nbaz\nqux") is [["bar"], ["baz"]]
+#
+# r`foo((bar)|(baz))`.match_all("foobarfoobaz") is [["foobar", "bar", "bar", null], ["foobaz", "baz", null, "baz"]]
+#
+# $0 produces: regular expression did not match
+# $1 produces: regular expression did not match
+# $2 produces: regular expression did not match
+# $3 produces: regular expression did not match

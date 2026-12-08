@@ -500,6 +500,8 @@ func NewContext() *Context {
 	})
 	ctx.regexpMeta = ctx.NewMetaMapOrPanic("regexp", []MapPair{
 		{ctx.NewString("init"), BuiltinRegexpInit(ctx)},
+		{ctx.NewString("match"), BuiltinRegexpMatch(ctx)},
+		{ctx.NewString("match_all"), BuiltinRegexpMatchAll(ctx)},
 		{ctx.NewString("split"), BuiltinRegexpSplit(ctx)},
 		{ctx.NewString("replace"), BuiltinRegexpReplace(ctx)},
 	})
@@ -670,6 +672,8 @@ func NewContext() *Context {
 		{ctx.NewString("integer"), BuiltinRandomInteger(ctx)},
 	}).Freeze())
 	ctx.BaseEnvironment.Let("re", ctx.NewMapOrPanic([]MapPair{
+		{ctx.NewString("match"), BuiltinReMatch(ctx)},
+		{ctx.NewString("match_all"), BuiltinReMatchAll(ctx)},
 		{ctx.NewString("split"), BuiltinReSplit(ctx)},
 		{ctx.NewString("replace"), BuiltinReReplace(ctx)},
 	}).Freeze())
@@ -9275,6 +9279,65 @@ func BuiltinRegexpInit(ctx *Context) Value {
 	})
 }
 
+// Returns a vector containing the subgroups of the first occurrence of the
+// regular expression within the provided string. This function does *not*
+// update the environment regular expression match state (e.g. $0, $1, etc. is
+// not changed). Returns null if no match was found.
+func BuiltinRegexpMatch(ctx *Context) Value {
+	return ctx.NewBuiltin("regexp::match", []Type{TVal(REGEXP), TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Regexp)
+		text := arguments[1].(*String)
+
+		match := self.data.FindStringSubmatchIndex(text.data)
+		if match == nil {
+			return ctx.NewNull(), nil
+		}
+
+		groups := []Value{} // groups[0] is the whole match
+		for bgn := 0; bgn < len(match); bgn += 2 {
+			end := bgn + 2
+			groupBgnEnd := match[bgn:end]
+			if groupBgnEnd[0] == -1 {
+				groups = append(groups, ctx.NewNull())
+				continue
+			}
+			groups = append(groups, ctx.NewString(text.data[groupBgnEnd[0]:groupBgnEnd[1]]))
+		}
+
+		return ctx.NewVectorOrPanic(groups), nil
+	})
+}
+
+// Returns a vector of vectors containing each non-overlapping occurrence of
+// the regular expression withinin the provided string. This function does
+// *not* update the environment regular expression match state (e.g. $0, $1,
+// etc. is not changed).
+func BuiltinRegexpMatchAll(ctx *Context) Value {
+	return ctx.NewBuiltin("regexp::match_all", []Type{TVal(REGEXP), TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Regexp)
+		text := arguments[1].(*String)
+
+		matches := self.data.FindAllStringSubmatchIndex(text.data, -1)
+
+		occurrences := []Value{}
+		for _, match := range matches {
+			groups := []Value{} // groups[0] is the whole match
+			for bgn := 0; bgn < len(match); bgn += 2 {
+				end := bgn + 2
+				groupBgnEnd := match[bgn:end]
+				if groupBgnEnd[0] == -1 {
+					groups = append(groups, ctx.NewNull())
+					continue
+				}
+				groups = append(groups, ctx.NewString(text.data[groupBgnEnd[0]:groupBgnEnd[1]]))
+			}
+			occurrences = append(occurrences, ctx.NewVectorOrPanic(groups))
+		}
+
+		return ctx.NewVectorOrPanic(occurrences), nil
+	})
+}
+
 func BuiltinRegexpSplit(ctx *Context) Value {
 	return ctx.NewBuiltin("regexp::split", []Type{TVal(REGEXP), TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Regexp)
@@ -11526,10 +11589,34 @@ func BuiltinRandomInteger(ctx *Context) Value {
 	})
 }
 
+func BuiltinReMatch(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("re::match", `
+return function(s, r) {
+	return regexp::match(r, s);
+};
+	`)
+
+	return ctx.NewBuiltin("re::match", []Type{TVal(STRING), TVal(REGEXP)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
+func BuiltinReMatchAll(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("re::match_all", `
+return function(s, r) {
+	return regexp::match_all(r, s);
+};
+	`)
+
+	return ctx.NewBuiltin("re::match_all", []Type{TVal(STRING), TVal(REGEXP)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
 func BuiltinReSplit(ctx *Context) Value {
 	function := ctx.NewValueFromSourceOrPanic("re::split", `
-return function(string, regexp) {
-	return regexp.split(string);
+return function(s, r) {
+	return regexp::split(r, s);
 };
 	`)
 
@@ -11540,8 +11627,8 @@ return function(string, regexp) {
 
 func BuiltinReReplace(ctx *Context) Value {
 	function := ctx.NewValueFromSourceOrPanic("re::replace", `
-return function(string, regexp, replacement) {
-	return regexp.replace(string, replacement);
+return function(s, r, replacement) {
+	return regexp::replace(r, s, replacement);
 };
 	`)
 

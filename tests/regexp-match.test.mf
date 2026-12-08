@@ -1,0 +1,37 @@
+println($"r`foo`.match(\"foobar\") is {r`foo`.match("foobar")}");
+println($"r`^foo`.match(\"foobar\") is {r`^foo`.match("foobar")}");
+println($"r`^foo$`.match(\"foobar\") is {r`^foo$`.match("foobar")}");
+println($"r`(\\w+) (\\w+)`.match(\"Isaac Newton, physicist\") is {r`(\w+) (\w+)`.match("Isaac Newton, physicist")}");
+
+print("\n");
+
+# Test multiline matching, should match the first r`ba.` i.e. "bar" after the newline.
+println($"r`ba.`.match(\"foo\\nbar\\nbaz\\nqux\") is {r`ba.`.match("foo\nbar\nbaz\nqux")}");
+
+print("\n");
+
+# Test matching where one capture group did not capture a value.
+println($"r`foo((bar)|(baz))`.match(\"foobar\") is {r`foo((bar)|(baz))`.match("foobar")}");
+
+print("\n");
+
+# None of these should work as the $N captures in the environment are not
+# updated by regexp::match().
+try { $0; } catch err { println($`$0 produces: {err}`); }
+try { $1; } catch err { println($`$1 produces: {err}`); }
+try { $2; } catch err { println($`$2 produces: {err}`); }
+try { $3; } catch err { println($`$3 produces: {err}`); }
+################################################################################
+# r`foo`.match("foobar") is ["foo"]
+# r`^foo`.match("foobar") is ["foo"]
+# r`^foo$`.match("foobar") is null
+# r`(\w+) (\w+)`.match("Isaac Newton, physicist") is ["Isaac Newton", "Isaac", "Newton"]
+#
+# r`ba.`.match("foo\nbar\nbaz\nqux") is ["bar"]
+#
+# r`foo((bar)|(baz))`.match("foobar") is ["foobar", "bar", "bar", null]
+#
+# $0 produces: regular expression did not match
+# $1 produces: regular expression did not match
+# $2 produces: regular expression did not match
+# $3 produces: regular expression did not match
