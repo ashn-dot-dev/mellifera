@@ -523,6 +523,7 @@ func NewContext() *Context {
 		{ctx.NewString("find"), BuiltinVectorFind(ctx)},
 		{ctx.NewString("rfind"), BuiltinVectorRfind(ctx)},
 		{ctx.NewString("slice"), BuiltinVectorSlice(ctx)},
+		{ctx.NewString("repeat"), BuiltinVectorRepeat(ctx)},
 		{ctx.NewString("reversed"), BuiltinVectorReversed(ctx)},
 		{ctx.NewString("sorted"), ctx.NewNull()},        // deferred instantiation
 		{ctx.NewString("sorted_by"), ctx.NewNull()},     // deferred instantiation
@@ -9760,6 +9761,31 @@ func BuiltinVectorSlice(ctx *Context) Value {
 		}
 
 		return result, nil
+	})
+}
+
+func BuiltinVectorRepeat(ctx *Context) Value {
+	return ctx.NewBuiltin("vector::repeat", []Type{TVal(VECTOR), TVal(NUMBER)}, func(ctx *Context, arguments []Value) (Value, error) {
+		self := arguments[0].(*Vector)
+
+		count, err := ValueAsSafeInteger(arguments[1])
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		if count < 0 {
+			return nil, NewError(nil, ctx.NewStringf("expected non-negative integer, received %v", arguments[1]))
+		}
+
+		elements := make([]Value, int64(self.Count())*count)
+		elements_index := 0
+		for range count {
+			for _, element := range self.elements() {
+				elements[elements_index] = element
+				elements_index += 1
+			}
+		}
+
+		return ctx.NewVector(elements)
 	})
 }
 
