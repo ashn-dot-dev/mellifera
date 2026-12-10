@@ -9780,7 +9780,7 @@ func BuiltinVectorRepeat(ctx *Context) Value {
 		elements_index := 0
 		for range count {
 			for _, element := range self.elements() {
-				elements[elements_index] = element
+				elements[elements_index] = element.Copy()
 				elements_index += 1
 			}
 		}
