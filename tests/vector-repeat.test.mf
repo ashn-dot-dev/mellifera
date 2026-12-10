@@ -15,8 +15,8 @@ dumpln(["na"].repeat(16) + ["batman"]);
 
 print("\n");
 
-try { "foo".repeat(1.5); } catch err { dumpln(err); }
-try { "foo".repeat(-1); } catch err { dumpln(err); }
+try { ["foo"].repeat(1.5); } catch err { dumpln(err); }
+try { ["foo"].repeat(-1); } catch err { dumpln(err); }
 ################################################################################
 # []
 # []
