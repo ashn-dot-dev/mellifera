@@ -9111,28 +9111,28 @@ func BuiltinStringSlice(ctx *Context) Value {
 		self := arguments[0].(*String)
 
 		bgn := arguments[1].(*Number)
-		bgn_index, err := ValueAsIndex(bgn)
+		bgnIndex, err := ValueAsIndex(bgn)
 		if err != nil {
 			return nil, NewError(nil, ctx.NewStringf("attempted string::slice with invalid begin index %v (%s)", bgn, err.Error()))
 		}
-		if bgn_index > len(self.data) {
+		if bgnIndex > len(self.data) {
 			return nil, NewError(nil, ctx.NewStringf("attempted string::slice with invalid begin index %v (string has a count of %v)", bgn, len(self.data)))
 		}
 
 		end := arguments[2].(*Number)
-		end_index, err := ValueAsIndex(end)
+		endIndex, err := ValueAsIndex(end)
 		if err != nil {
 			return nil, NewError(nil, ctx.NewStringf("attempted string::slice with invalid end index %v (%s)", end, err.Error()))
 		}
-		if end_index > len(self.data) {
+		if endIndex > len(self.data) {
 			return nil, NewError(nil, ctx.NewStringf("attempted string::slice with invalid end index %v (string has a count of %v)", end, len(self.data)))
 		}
 
-		if end_index < bgn_index {
+		if endIndex < bgnIndex {
 			return nil, NewError(nil, ctx.NewString("attempted string::slice with invalid indices (slice end is less than slice begin)"))
 		}
 
-		return ctx.NewString(self.data[bgn_index:end_index]), nil
+		return ctx.NewString(self.data[bgnIndex:endIndex]), nil
 	})
 }
 
@@ -9731,29 +9731,29 @@ func BuiltinVectorSlice(ctx *Context) Value {
 		self := arguments[0].(*Vector)
 
 		bgn := arguments[1].(*Number)
-		bgn_index, err := ValueAsIndex(bgn)
+		bgnIndex, err := ValueAsIndex(bgn)
 		if err != nil {
 			return nil, NewError(nil, ctx.NewStringf("attempted vector::slice with invalid begin index %v (%s)", bgn, err.Error()))
 		}
-		if bgn_index > self.Count() {
+		if bgnIndex > self.Count() {
 			return nil, NewError(nil, ctx.NewStringf("attempted vector::slice with invalid begin index %v (vector has a count of %v)", bgn, self.Count()))
 		}
 
 		end := arguments[2].(*Number)
-		end_index, err := ValueAsIndex(end)
+		endIndex, err := ValueAsIndex(end)
 		if err != nil {
 			return nil, NewError(nil, ctx.NewStringf("attempted vector::slice with invalid end index %v (%s)", end, err.Error()))
 		}
-		if end_index > self.Count() {
+		if endIndex > self.Count() {
 			return nil, NewError(nil, ctx.NewStringf("attempted vector::slice with invalid end index %v (vector has a count of %v)", end, self.Count()))
 		}
 
-		if end_index < bgn_index {
+		if endIndex < bgnIndex {
 			return nil, NewError(nil, ctx.NewString("attempted vector::slice with invalid indices (slice end is less than slice begin)"))
 		}
 
 		result := ctx.NewVectorOrPanic(nil)
-		for i := bgn_index; i < end_index; i += 1 {
+		for i := bgnIndex; i < endIndex; i += 1 {
 			err := result.Push(self.Get(i).Copy())
 			if err != nil {
 				return nil, NewError(nil, ctx.NewString(err.Error()))
@@ -9777,11 +9777,11 @@ func BuiltinVectorRepeat(ctx *Context) Value {
 		}
 
 		elements := make([]Value, int64(self.Count())*count)
-		elements_index := 0
+		elementsIndex := 0
 		for range count {
 			for _, element := range self.elements() {
-				elements[elements_index] = element.Copy()
-				elements_index += 1
+				elements[elementsIndex] = element.Copy()
+				elementsIndex += 1
 			}
 		}
 
