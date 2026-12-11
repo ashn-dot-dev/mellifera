@@ -3952,7 +3952,7 @@ type AstProgram struct {
 }
 
 func (self AstProgram) IntoValue(ctx *Context) Value {
-	statements := ctx.NewVectorOrPanic(nil)
+	statements := ctx.NewEmptyVector()
 	for _, statement := range self.Statements {
 		_ = statements.Push(statement.IntoValue(ctx))
 	}
@@ -4356,7 +4356,7 @@ func (self AstExpressionFunction) ExpressionLocation() *SourceLocation {
 }
 
 func (self AstExpressionFunction) IntoValue(ctx *Context) Value {
-	parameters := ctx.NewVectorOrPanic(nil)
+	parameters := ctx.NewEmptyVector()
 	for _, parameter := range self.Parameters {
 		_ = parameters.Push(parameter.IntoValue(ctx))
 	}
@@ -5752,7 +5752,7 @@ func (self AstExpressionFunctionCall) ExpressionLocation() *SourceLocation {
 }
 
 func (self AstExpressionFunctionCall) IntoValue(ctx *Context) Value {
-	arguments := ctx.NewVectorOrPanic(nil)
+	arguments := ctx.NewEmptyVector()
 	for _, argument := range self.Arguments {
 		_ = arguments.Push(argument.IntoValue(ctx))
 	}
@@ -5908,7 +5908,7 @@ type AstBlock struct {
 }
 
 func (self AstBlock) IntoValue(ctx *Context) Value {
-	statements := ctx.NewVectorOrPanic(nil)
+	statements := ctx.NewEmptyVector()
 	for _, statement := range self.Statements {
 		_ = statements.Push(statement.IntoValue(ctx))
 	}
@@ -6023,7 +6023,7 @@ func (self AstStatementIfElifElse) StatementLocation() *SourceLocation {
 }
 
 func (self AstStatementIfElifElse) IntoValue(ctx *Context) Value {
-	conditionals := ctx.NewVectorOrPanic(nil)
+	conditionals := ctx.NewEmptyVector()
 	for _, conditional := range self.Conditionals {
 		_ = conditionals.Push(conditional.IntoValue(ctx))
 	}
@@ -9023,7 +9023,7 @@ func BuiltinStringBytes(ctx *Context) Value {
 	return ctx.NewBuiltin("string::bytes", []Type{TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*String)
 
-		vector := ctx.NewVectorOrPanic(nil)
+		vector := ctx.NewEmptyVector()
 		bytes := []byte(self.data)
 		for i := range bytes {
 			err := vector.Push(ctx.NewString(string([]byte{bytes[i]})))
@@ -9039,7 +9039,7 @@ func BuiltinStringRunes(ctx *Context) Value {
 	return ctx.NewBuiltin("string::runes", []Type{TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*String)
 
-		vector := ctx.NewVectorOrPanic(nil)
+		vector := ctx.NewEmptyVector()
 		for _, r := range self.data {
 			err := vector.Push(ctx.NewString(string(r)))
 			if err != nil {
@@ -9164,7 +9164,7 @@ func BuiltinStringSplit(ctx *Context) Value {
 		self := arguments[0].(*String)
 		target := arguments[1].(*String)
 
-		vector := ctx.NewVectorOrPanic(nil)
+		vector := ctx.NewEmptyVector()
 		if len(target.data) == 0 {
 			for _, r := range self.data {
 				err := vector.Push(ctx.NewString(string(r)))
@@ -9367,7 +9367,7 @@ func BuiltinRegexpSplit(ctx *Context) Value {
 		self := arguments[0].(*Regexp)
 		text := arguments[1].(*String)
 
-		result := ctx.NewVectorOrPanic(nil)
+		result := ctx.NewEmptyVector()
 		for _, s := range self.data.Split(text.data, -1) {
 			err := result.Push(ctx.NewString(s))
 			if err != nil {
@@ -9399,7 +9399,7 @@ func BuiltinVectorInit(ctx *Context) Value {
 			}
 			reference := ctx.newReference(value)
 			defer unmarkReferenced(value)
-			result := ctx.NewVectorOrPanic(nil)
+			result := ctx.NewEmptyVector()
 			for {
 				iterated, err := call(ctx, nil, metaFunction, []Value{reference})
 				if err != nil {
@@ -9424,7 +9424,7 @@ func BuiltinVectorInit(ctx *Context) Value {
 				return nil, NewError(nil, ctx.NewString(err.Error()))
 			}
 
-			result := ctx.NewVectorOrPanic(nil)
+			result := ctx.NewEmptyVector()
 			for i := int64(0); i < integer; i += 1 {
 				err := result.Push(ctx.NewNull())
 				if err != nil {
@@ -9435,7 +9435,7 @@ func BuiltinVectorInit(ctx *Context) Value {
 		}
 
 		if valueVector, ok := value.(*Vector); ok {
-			result := ctx.NewVectorOrPanic(nil)
+			result := ctx.NewEmptyVector()
 			for _, element := range valueVector.elements() {
 				err := result.Push(element.Copy())
 				if err != nil {
@@ -9446,7 +9446,7 @@ func BuiltinVectorInit(ctx *Context) Value {
 		}
 
 		if valueMap, ok := value.(*Map); ok {
-			result := ctx.NewVectorOrPanic(nil)
+			result := ctx.NewEmptyVector()
 			for _, pair := range valueMap.Pairs() {
 				err := result.Push(ctx.NewMapOrPanic([]MapPair{
 					{ctx.constStringKey.Copy(), pair.Key.Copy()},
@@ -9460,7 +9460,7 @@ func BuiltinVectorInit(ctx *Context) Value {
 		}
 
 		if valueSet, ok := value.(*Set); ok {
-			result := ctx.NewVectorOrPanic(nil)
+			result := ctx.NewEmptyVector()
 			for _, element := range valueSet.Elements() {
 				err := result.Push(element.Copy())
 				if err != nil {
@@ -9775,7 +9775,7 @@ func BuiltinVectorSlice(ctx *Context) Value {
 			return nil, NewError(nil, ctx.NewString("attempted vector::slice with invalid indices (slice end is less than slice begin)"))
 		}
 
-		result := ctx.NewVectorOrPanic(nil)
+		result := ctx.NewEmptyVector()
 		for i := bgnIndex; i < endIndex; i += 1 {
 			err := result.Push(self.Get(i).Copy())
 			if err != nil {
@@ -10278,7 +10278,7 @@ func BuiltinMapKeys(ctx *Context) Value {
 		self := arguments[0].(*Map)
 
 		pairs := self.Pairs()
-		result := ctx.NewVectorOrPanic(nil)
+		result := ctx.NewEmptyVector()
 		for _, pair := range pairs {
 			err := result.Push(pair.Key.Copy())
 			if err != nil {
@@ -10295,7 +10295,7 @@ func BuiltinMapValues(ctx *Context) Value {
 		self := arguments[0].(*Map)
 
 		pairs := self.Pairs()
-		result := ctx.NewVectorOrPanic(nil)
+		result := ctx.NewEmptyVector()
 		for _, pair := range pairs {
 			err := result.Push(pair.Value.Copy())
 			if err != nil {
@@ -10312,7 +10312,7 @@ func BuiltinMapPairs(ctx *Context) Value {
 		self := arguments[0].(*Map)
 
 		pairs := self.Pairs()
-		result := ctx.NewVectorOrPanic(nil)
+		result := ctx.NewEmptyVector()
 		for _, pair := range pairs {
 			pair, err := ctx.NewMap([]MapPair{
 				{ctx.NewString("key"), pair.Key.Copy()},
