@@ -752,6 +752,20 @@ func (ctx *Context) NewRegexpOrPanic(text string) *Regexp {
 	return result
 }
 
+// Create a new empty vector.
+func (ctx *Context) NewEmptyVector() *Vector {
+	return &Vector{data: nil}
+}
+
+// Create a new vector containing the provided elements. Providing a nil or
+// zero-length elements slice will produce the empty vector.
+//
+// Produces an error if elements contains a value that cannot be stored in a
+// vector.
+//
+// Elements passed to [Context.NewVector] must be un-owned values, and
+// ownership of the underlying elements slice is transferred into
+// [Context.NewVector].
 func (ctx *Context) NewVector(elements []Value) (*Vector, error) {
 	result := &Vector{data: nil}
 	for _, element := range elements {
@@ -762,6 +776,15 @@ func (ctx *Context) NewVector(elements []Value) (*Vector, error) {
 	return result, nil
 }
 
+// Create a new vector containing the provided elements. Providing a nil or
+// zero-length elements slice will produce the empty vector.
+//
+// Produces an error if elements contains a value that cannot be stored in a
+// vector.
+//
+// Elements passed to [Context.NewVectorOrPanic] must be un-owned values, and
+// ownership of the underlying elements slice is transferred into
+// [Context.NewVectorOrPanic].
 func (ctx *Context) NewVectorOrPanic(elements []Value) *Vector {
 	result, err := ctx.NewVector(elements)
 	if err != nil {
