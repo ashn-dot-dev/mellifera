@@ -4269,8 +4269,11 @@ func (self AstExpressionMap) ExpressionLocation() *SourceLocation {
 func (self AstExpressionMap) IntoValue(ctx *Context) Value {
 	elements := []Value{}
 	for _, element := range self.Elements {
-		elements = append(elements,
-			ctx.NewVectorOrPanic([]Value{element.Key.IntoValue(ctx), element.Value.IntoValue(ctx)}))
+		pair := ctx.NewMapOrPanic([]MapPair{
+			{ctx.constStringKey.Copy(), element.Key.IntoValue(ctx)},
+			{ctx.constStringValue.Copy(), element.Value.IntoValue(ctx)},
+		})
+		elements = append(elements, pair)
 	}
 	return ctx.NewMapOrPanic([]MapPair{
 		{ctx.NewString("kind"), ctx.NewString(reflect.TypeOf(self).Name())},
