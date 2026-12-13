@@ -9331,7 +9331,11 @@ func BuiltinRegexpMatch(ctx *Context) Value {
 			groups = append(groups, ctx.NewString(text.data[groupBgnEnd[0]:groupBgnEnd[1]]))
 		}
 
-		return ctx.NewVectorOrPanic(groups), nil
+		result, err := ctx.NewVector(groups)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -9358,10 +9362,19 @@ func BuiltinRegexpMatchAll(ctx *Context) Value {
 				}
 				groups = append(groups, ctx.NewString(text.data[groupBgnEnd[0]:groupBgnEnd[1]]))
 			}
-			occurrences = append(occurrences, ctx.NewVectorOrPanic(groups))
+
+			vector, err := ctx.NewVector(groups)
+			if err != nil {
+				return nil, NewError(nil, ctx.NewString(err.Error()))
+			}
+			occurrences = append(occurrences, vector)
 		}
 
-		return ctx.NewVectorOrPanic(occurrences), nil
+		result, err := ctx.NewVector(occurrences)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -9648,7 +9661,11 @@ func BuiltinVectorMap(ctx *Context) Value {
 			mapped = append(mapped, result.Copy())
 		}
 
-		return ctx.NewVectorOrPanic(mapped), nil
+		result, err := ctx.NewVector(mapped)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -9673,7 +9690,11 @@ func BuiltinVectorFilter(ctx *Context) Value {
 			}
 		}
 
-		return ctx.NewVectorOrPanic(filtered), nil
+		result, err := ctx.NewVector(filtered)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -9824,7 +9845,12 @@ func BuiltinVectorReversed(ctx *Context) Value {
 			elements = append(elements, element.Copy())
 		}
 		slices.Reverse(elements)
-		return ctx.NewVectorOrPanic(elements), nil
+
+		result, err := ctx.NewVector(elements)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -11127,7 +11153,7 @@ func jsonDecodeFromTokens(ctx *Context, dec *json.Decoder) (Value, error) {
 			if _, err := dec.Token(); err != nil {
 				return nil, err
 			}
-			return ctx.NewVectorOrPanic(elements), nil
+			return ctx.NewVector(elements)
 		case '{':
 			pairs := []MapPair{}
 			for dec.More() {
@@ -11815,7 +11841,11 @@ func BuiltinUTF8CodePoints(ctx *Context) Value {
 			elements = append(elements, ctx.NewNumber(float64(n)))
 		}
 
-		return ctx.NewVectorOrPanic(elements), nil
+		result, err := ctx.NewVector(elements)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
