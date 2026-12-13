@@ -104,7 +104,11 @@ func JsValueIntoMelliferaValue(ctx *mellifera.Context, jsValue js.Value) (mellif
 				}
 				elements = append(elements, element)
 			}
-			return ctx.NewVectorOrPanic(elements), nil
+			result, err := ctx.NewVector(elements)
+			if err != nil {
+				return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
+			}
+			return result, nil
 		}
 		pairs := []mellifera.MapPair{}
 		entries := js.Global().Get("Object").Call("entries", jsValue)
