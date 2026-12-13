@@ -713,10 +713,12 @@ func NewContext() *Context {
 	return ctx
 }
 
+// Returns the null singleton.
 func (ctx *Context) NewNull() *Null {
 	return ctx.Null
 }
 
+// Returns the true or false singleton based on the provided boolean value.
 func (ctx *Context) NewBoolean(data bool) *Boolean {
 	if data {
 		return ctx.True
@@ -724,28 +726,38 @@ func (ctx *Context) NewBoolean(data bool) *Boolean {
 	return ctx.False
 }
 
+// Create a new number with the provided IEEE-754 double-precision floating
+// point value.
 func (ctx *Context) NewNumber(data float64) *Number {
 	return &Number{data}
 }
 
+// Create a new string with the provided string data.
 func (ctx *Context) NewString(data string) *String {
 	return &String{data}
 }
 
+// Create a new string using fmt.Printf()-style formatting.
 func (ctx *Context) NewStringf(format string, args ...any) *String {
 	return &String{fmt.Sprintf(format, args...)}
 }
 
-func (ctx *Context) NewRegexp(text string) (*Regexp, error) {
-	data, err := regexp.Compile(text)
+// Create a new regexp with the provided RE2 regular expression pattern.
+//
+// Produces an error if pattern is not a valid RE2 regular expression.
+func (ctx *Context) NewRegexp(pattern string) (*Regexp, error) {
+	data, err := regexp.Compile(pattern)
 	if err != nil {
-		return nil, fmt.Errorf("invalid regular expression \"%s\"", escape(text))
+		return nil, fmt.Errorf("invalid regular expression \"%s\"", escape(pattern))
 	}
 	return &Regexp{data}, nil
 }
 
-func (ctx *Context) NewRegexpOrPanic(text string) *Regexp {
-	result, err := ctx.NewRegexp(text)
+// Create a new regexp with the provided RE2 regular expression pattern.
+//
+// Panics if pattern is not a valid RE2 regular expression.
+func (ctx *Context) NewRegexpOrPanic(pattern string) *Regexp {
+	result, err := ctx.NewRegexp(pattern)
 	if err != nil {
 		panic(err.Error())
 	}
@@ -971,30 +983,40 @@ func (ctx *Context) NewSetOrPanic(elements []Value) *Set {
 	return result
 }
 
+// Create a new reference to the provided value.
 func (ctx *Context) newReference(value Value) *Reference {
 	value.CopyOnWrite()
 	markReferenced(value)
 	return &Reference{value}
 }
 
+// Create a new source-defined function from the provided AST node with the
+// provided environment.
 func (ctx *Context) newFunction(ast *AstExpressionFunction, env *Environment) *Function {
 	return &Function{ast, env}
 }
 
+// Create a new built-in function with the provided name, expected argument
+// types, and provided implementation function.
 func (ctx *Context) NewBuiltin(name string, types []Type, impl func(*Context, []Value) (Value, error)) *Builtin {
 	return &Builtin{name, types, impl, false}
 }
 
-// Takes an implicit `self` argument by reference. This `self` argument *must*
+// Create a new built-in function with the provided name, expected argument
+// types, and provided implementation function.
+//
+// Takes an implicit `self` argument by reference. This `self` argument must
 // not escape, as the Mellifera runtime treats the self reference as temporary.
 func (ctx *Context) NewBuiltinWithSelfByReference(name string, types []Type, impl func(*Context, []Value) (Value, error)) *Builtin {
 	return &Builtin{name, types, impl, true}
 }
 
+// Create a new opaque external value.
 func (ctx *Context) NewExternal(data any) *External {
 	return &External{data, nil}
 }
 
+// Create a new opaque external value with the provided metamap.
 func (ctx *Context) NewExternalWithType(meta *Map, data any) *External {
 	if meta.name == nil {
 		panic("meta argument is not a metamap")
@@ -1003,6 +1025,10 @@ func (ctx *Context) NewExternalWithType(meta *Map, data any) *External {
 	return &External{data, meta}
 }
 
+// Create a new value from the provided Mellifera source code, executed within
+// a child environment of the base environment.
+//
+// Produces an error if evaluation of the provided source code fails.
 func (ctx *Context) NewValueFromSource(name string, source string) (Value, error) {
 	var location *SourceLocation = nil
 	if name != "" {
@@ -1022,6 +1048,10 @@ func (ctx *Context) NewValueFromSource(name string, source string) (Value, error
 	return program.Eval(ctx, env)
 }
 
+// Create a new value from the provided Mellifera source code, executed within
+// a child environment of the base environment.
+//
+// Panics an error if evaluation of the provided source code fails.
 func (ctx *Context) NewValueFromSourceOrPanic(name string, source string) Value {
 	value, err := ctx.NewValueFromSource(name, source)
 	if err != nil {
