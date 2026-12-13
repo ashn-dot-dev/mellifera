@@ -10528,7 +10528,7 @@ func BuiltinSetInit(ctx *Context) Value {
 			}
 			reference := ctx.newReference(value)
 			defer unmarkReferenced(value)
-			result := ctx.NewSetOrPanic(nil)
+			result := ctx.NewEmptySet()
 			for {
 				iterated, err := call(ctx, nil, metaFunction, []Value{reference})
 				if err != nil {
@@ -10548,7 +10548,7 @@ func BuiltinSetInit(ctx *Context) Value {
 		}
 
 		if valueVector, ok := value.(*Vector); ok {
-			result := ctx.NewSetOrPanic(nil)
+			result := ctx.NewEmptySet()
 			for _, element := range valueVector.elements() {
 				err := result.Insert(element.Copy())
 				if err != nil {
@@ -10559,7 +10559,7 @@ func BuiltinSetInit(ctx *Context) Value {
 		}
 
 		if valueMap, ok := value.(*Map); ok {
-			result := ctx.NewSetOrPanic(nil)
+			result := ctx.NewEmptySet()
 			for _, pair := range valueMap.Pairs() {
 				element, err := ctx.NewMap([]MapPair{
 					{ctx.constStringKey.Copy(), pair.Key.Copy()},
@@ -10577,7 +10577,7 @@ func BuiltinSetInit(ctx *Context) Value {
 		}
 
 		if valueSet, ok := value.(*Set); ok {
-			result := ctx.NewSetOrPanic(nil)
+			result := ctx.NewEmptySet()
 			for _, element := range valueSet.Elements() {
 				err := result.Insert(element.Copy())
 				if err != nil {
@@ -10715,7 +10715,11 @@ func BuiltinSetMap(ctx *Context) Value {
 			mapped = append(mapped, result.Copy())
 		}
 
-		return ctx.NewSetOrPanic(mapped), nil
+		result, err := ctx.NewSet(mapped)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -10740,7 +10744,11 @@ func BuiltinSetFilter(ctx *Context) Value {
 			}
 		}
 
-		return ctx.NewSetOrPanic(filtered), nil
+		result, err := ctx.NewSet(filtered)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
