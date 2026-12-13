@@ -927,7 +927,6 @@ func (ctx *Context) NewMetaMapOrPanic(name string, elements []MapPair) *Map {
 	return result
 }
 
-
 // Create a new empty set.
 func (ctx *Context) NewEmptySet() *Set {
 	return &Set{data: nil}
