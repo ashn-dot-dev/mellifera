@@ -5242,7 +5242,11 @@ func (self *AstExpressionAdd) Eval(ctx *Context, env *Environment) (Value, error
 			for _, element := range rhsVector.elements() {
 				elements = append(elements, element.Copy())
 			}
-			return ctx.NewVectorOrPanic(elements), nil
+			result, err := ctx.NewVector(elements)
+			if err != nil {
+				return nil, NewError(nil, ctx.NewString(err.Error()))
+			}
+			return result, nil
 		}
 	}
 
