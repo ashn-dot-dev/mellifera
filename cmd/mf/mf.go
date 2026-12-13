@@ -489,7 +489,7 @@ func BuiltinShQuote(ctx *mellifera.Context) mellifera.Value {
 }
 
 func dumpTokensSource(ctx *mellifera.Context, source string, location *mellifera.SourceLocation) error {
-	tokens := ctx.NewVectorOrPanic(nil)
+	tokens := ctx.NewEmptyVector()
 	lexer := mellifera.NewLexer(ctx, source, location)
 
 	token, err := lexer.NextToken()
@@ -754,7 +754,7 @@ func main() {
 	}).Freeze())
 
 	argvIntoValue := func() mellifera.Value {
-		result := ctx.NewVectorOrPanic(nil)
+		result := ctx.NewEmptyVector()
 		for _, arg := range argv {
 			_ = result.Push(ctx.NewString(arg))
 		}
