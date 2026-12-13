@@ -830,7 +830,7 @@ func main() {
 				ctx.Stderr = stderrTextarea
 			}
 
-			fs := ctx.NewMapOrPanic(nil)
+			fs := ctx.NewEmptyMap()
 			if !options.Get("fs").IsUndefined() {
 				value, err := JsValueIntoMelliferaValue(ctx, options.Get("fs"))
 				if err != nil {

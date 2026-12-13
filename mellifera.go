@@ -849,7 +849,6 @@ func (ctx *Context) NewMapOrPanic(elements []MapPair) *Map {
 	return result
 }
 
-
 // Create a new map containing the provided key-value pairs in insertion order,
 // and with a metamap of the provided type. Providing a nil or zero-length
 // elements slice will produce the empty map.
@@ -4580,7 +4579,7 @@ func (self *AstExpressionType) Eval(ctx *Context, env *Environment) (Value, erro
 		// from the evaluated map expression. Creation of a new map ensures
 		// that assigning a name to the result of a type expression will not
 		// overwrite the name of an already frozen map.
-		result, err = ctx.NewMap(nil)
+		result = ctx.NewEmptyMap()
 		if err != nil {
 			return nil, NewError(
 				self.Location,
@@ -4660,7 +4659,7 @@ func (self *AstExpressionNew) Eval(ctx *Context, env *Environment) (Value, error
 	// the evaluated map expression. Creation of a new map ensures that a new
 	// expression applied to a frozen map does not silently change the existing
 	// metamap of that frozen map.
-	result, err := ctx.NewMap(nil)
+	result := ctx.NewEmptyMap()
 	if err != nil {
 		return nil, NewError(
 			self.Location,
@@ -9533,10 +9532,14 @@ func BuiltinVectorInit(ctx *Context) Value {
 		if valueMap, ok := value.(*Map); ok {
 			result := ctx.NewEmptyVector()
 			for _, pair := range valueMap.Pairs() {
-				err := result.Push(ctx.NewMapOrPanic([]MapPair{
+				pair, err := ctx.NewMap([]MapPair{
 					{ctx.constStringKey.Copy(), pair.Key.Copy()},
 					{ctx.constStringValue.Copy(), pair.Value.Copy()},
-				}))
+				})
+				if err != nil {
+					return nil, NewError(nil, ctx.NewString(err.Error()))
+				}
+				err = result.Push(pair)
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
 				}
@@ -10087,7 +10090,7 @@ func BuiltinMapInit(ctx *Context) Value {
 			}
 			reference := ctx.newReference(value)
 			defer unmarkReferenced(value)
-			result := ctx.NewMapOrPanic(nil)
+			result := ctx.NewEmptyMap()
 			for {
 				iterated, err := call(ctx, nil, metaFunction, []Value{reference})
 				if err != nil {
@@ -10116,7 +10119,7 @@ func BuiltinMapInit(ctx *Context) Value {
 		}
 
 		if valueVector, ok := value.(*Vector); ok {
-			result := ctx.NewMapOrPanic(nil)
+			result := ctx.NewEmptyMap()
 			for _, element := range valueVector.elements() {
 				elementMap, ok := element.(*Map)
 				if !ok || elementMap.Count() != 2 {
@@ -10136,7 +10139,7 @@ func BuiltinMapInit(ctx *Context) Value {
 		}
 
 		if valueMap, ok := value.(*Map); ok {
-			result := ctx.NewMapOrPanic(nil)
+			result := ctx.NewEmptyMap()
 			for _, pair := range valueMap.Pairs() {
 				err := result.Insert(pair.Key.Copy(), pair.Value.Copy())
 				if err != nil {
@@ -10147,7 +10150,7 @@ func BuiltinMapInit(ctx *Context) Value {
 		}
 
 		if valueSet, ok := value.(*Set); ok {
-			result := ctx.NewMapOrPanic(nil)
+			result := ctx.NewEmptyMap()
 			for _, element := range valueSet.Elements() {
 				elementMap, ok := element.(*Map)
 				if !ok || elementMap.Count() != 2 {
@@ -10240,12 +10243,14 @@ func BuiltinMapAny(ctx *Context) Value {
 		self := arguments[0].(*Map)
 
 		for _, element := range self.Pairs() {
-			result, err := call(ctx, nil, arguments[1], []Value{
-				ctx.NewMapOrPanic([]MapPair{
-					{ctx.constStringKey.Copy(), element.Key.Copy()},
-					{ctx.constStringValue.Copy(), element.Value.Copy()},
-				}),
+			pair, err := ctx.NewMap([]MapPair{
+				{ctx.constStringKey.Copy(), element.Key.Copy()},
+				{ctx.constStringValue.Copy(), element.Value.Copy()},
 			})
+			if err != nil {
+				return nil, NewError(nil, ctx.NewString(err.Error()))
+			}
+			result, err := call(ctx, nil, arguments[1], []Value{pair})
 			if err != nil {
 				return nil, err
 			}
@@ -10269,12 +10274,14 @@ func BuiltinMapAll(ctx *Context) Value {
 		self := arguments[0].(*Map)
 
 		for _, element := range self.Pairs() {
-			result, err := call(ctx, nil, arguments[1], []Value{
-				ctx.NewMapOrPanic([]MapPair{
-					{ctx.constStringKey.Copy(), element.Key.Copy()},
-					{ctx.constStringValue.Copy(), element.Value.Copy()},
-				}),
+			pair, err := ctx.NewMap([]MapPair{
+				{ctx.constStringKey.Copy(), element.Key.Copy()},
+				{ctx.constStringValue.Copy(), element.Value.Copy()},
 			})
+			if err != nil {
+				return nil, NewError(nil, ctx.NewString(err.Error()))
+			}
+			result, err := call(ctx, nil, arguments[1], []Value{pair})
 			if err != nil {
 				return nil, err
 			}
@@ -10299,12 +10306,14 @@ func BuiltinMapMap(ctx *Context) Value {
 
 		mapped := []MapPair{}
 		for _, element := range self.Pairs() {
-			result, err := call(ctx, nil, arguments[1], []Value{
-				ctx.NewMapOrPanic([]MapPair{
-					{ctx.constStringKey.Copy(), element.Key.Copy()},
-					{ctx.constStringValue.Copy(), element.Value.Copy()},
-				}),
+			pair, err := ctx.NewMap([]MapPair{
+				{ctx.constStringKey.Copy(), element.Key.Copy()},
+				{ctx.constStringValue.Copy(), element.Value.Copy()},
 			})
+			if err != nil {
+				return nil, NewError(nil, ctx.NewString(err.Error()))
+			}
+			result, err := call(ctx, nil, arguments[1], []Value{pair})
 			if err != nil {
 				return nil, err
 			}
@@ -10322,7 +10331,11 @@ func BuiltinMapMap(ctx *Context) Value {
 			mapped = append(mapped, MapPair{resultKey.Copy(), resultValue.Copy()})
 		}
 
-		return ctx.NewMapOrPanic(mapped), nil
+		result, err := ctx.NewMap(mapped)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -10332,12 +10345,14 @@ func BuiltinMapFilter(ctx *Context) Value {
 
 		filtered := []MapPair{}
 		for _, element := range self.Pairs() {
-			result, err := call(ctx, nil, arguments[1], []Value{
-				ctx.NewMapOrPanic([]MapPair{
-					{ctx.constStringKey.Copy(), element.Key.Copy()},
-					{ctx.constStringValue.Copy(), element.Value.Copy()},
-				}),
+			pair, err := ctx.NewMap([]MapPair{
+				{ctx.constStringKey.Copy(), element.Key.Copy()},
+				{ctx.constStringValue.Copy(), element.Value.Copy()},
 			})
+			if err != nil {
+				return nil, NewError(nil, ctx.NewString(err.Error()))
+			}
+			result, err := call(ctx, nil, arguments[1], []Value{pair})
 			if err != nil {
 				return nil, err
 			}
@@ -10352,7 +10367,11 @@ func BuiltinMapFilter(ctx *Context) Value {
 			}
 		}
 
-		return ctx.NewMapOrPanic(filtered), nil
+		result, err := ctx.NewMap(filtered)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
+		return result, nil
 	})
 }
 
@@ -10520,10 +10539,14 @@ func BuiltinSetInit(ctx *Context) Value {
 		if valueMap, ok := value.(*Map); ok {
 			result := ctx.NewSetOrPanic(nil)
 			for _, pair := range valueMap.Pairs() {
-				err := result.Insert(ctx.NewMapOrPanic([]MapPair{
+				element, err := ctx.NewMap([]MapPair{
 					{ctx.constStringKey.Copy(), pair.Key.Copy()},
 					{ctx.constStringValue.Copy(), pair.Value.Copy()},
-				}))
+				})
+				if err != nil {
+					return nil, NewError(nil, ctx.NewString(err.Error()))
+				}
+				err = result.Insert(element)
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
 				}
