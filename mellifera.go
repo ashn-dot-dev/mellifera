@@ -927,6 +927,20 @@ func (ctx *Context) NewMetaMapOrPanic(name string, elements []MapPair) *Map {
 	return result
 }
 
+
+// Create a new empty set.
+func (ctx *Context) NewEmptySet() *Set {
+	return &Set{data: nil}
+}
+
+// Create a new set containing the provided elements in insertion order.
+// Providing a nil or zero-length elements slice will produce the empty set.
+//
+// Produces an error if elements contains a value that cannot be stored in a
+// set.
+//
+// Elements passed to [Context.NewSet] must be un-owned values, and ownership
+// of the underlying elements slice is transferred into [Context.NewSet].
 func (ctx *Context) NewSet(elements []Value) (*Set, error) {
 	if elements == nil || len(elements) == 0 {
 		return &Set{data: nil}, nil
@@ -942,6 +956,14 @@ func (ctx *Context) NewSet(elements []Value) (*Set, error) {
 	return result, nil
 }
 
+// Create a new set containing the provided elements in insertion order.
+// Providing a nil or zero-length elements slice will produce the empty set.
+//
+// Panics if elements contains a value that cannot be stored in a set.
+//
+// Elements passed to [Context.NewSetOrPanic] must be un-owned values, and
+// ownership of the underlying elements slice is transferred into
+// [Context.NewSetOrPanic].
 func (ctx *Context) NewSetOrPanic(elements []Value) *Set {
 	result, err := ctx.NewSet(elements)
 	if err != nil {
