@@ -779,8 +779,7 @@ func (ctx *Context) NewVector(elements []Value) (*Vector, error) {
 // Create a new vector containing the provided elements. Providing a nil or
 // zero-length elements slice will produce the empty vector.
 //
-// Produces an error if elements contains a value that cannot be stored in a
-// vector.
+// Panics if elements contains a value that cannot be stored in a vector.
 //
 // Elements passed to [Context.NewVectorOrPanic] must be un-owned values, and
 // ownership of the underlying elements slice is transferred into
@@ -793,6 +792,24 @@ func (ctx *Context) NewVectorOrPanic(elements []Value) *Vector {
 	return result
 }
 
+// Create a new empty map.
+func (ctx *Context) NewEmptyMap() *Map {
+	return &Map{
+		data: nil,
+		meta: ctx.mapMeta,
+		name: nil,
+	}
+}
+
+// Create a new map containing the provided key-value pairs in insertion order.
+// Providing a nil or zero-length elements slice will produce the empty map.
+//
+// Produces an error if elements contains a key or value that cannot be stored
+// in a map.
+//
+// Key-value pairs passed to [Context.NewMap] must contain un-owned keys and
+// values, and ownership of the underlying elements slice is transferred into
+// [Context.NewMap].
 func (ctx *Context) NewMap(elements []MapPair) (*Map, error) {
 	if elements == nil || len(elements) == 0 {
 		return &Map{
@@ -816,6 +833,14 @@ func (ctx *Context) NewMap(elements []MapPair) (*Map, error) {
 	return result, nil
 }
 
+// Create a new map containing the provided key-value pairs in insertion order.
+// Providing a nil or zero-length elements slice will produce the empty map.
+//
+// Panics if elements contains a key or value that cannot be stored in a map.
+//
+// Key-value pairs passed to [Context.NewMapOrPanic] must contain un-owned keys
+// and values, and ownership of the underlying elements slice is transferred
+// into [Context.NewMapOrPanic].
 func (ctx *Context) NewMapOrPanic(elements []MapPair) *Map {
 	result, err := ctx.NewMap(elements)
 	if err != nil {
@@ -824,6 +849,17 @@ func (ctx *Context) NewMapOrPanic(elements []MapPair) *Map {
 	return result
 }
 
+
+// Create a new map containing the provided key-value pairs in insertion order,
+// and with a metamap of the provided type. Providing a nil or zero-length
+// elements slice will produce the empty map.
+//
+// Produces an error if elements contains a key or value that cannot be stored
+// in a map, or if meta is not a metamap.
+//
+// Key-value pairs passed to [Context.NewMapWithType] must contain un-owned keys
+// and values, and ownership of the underlying elements slice is transferred
+// into [Context.NewMapWithType].
 func (ctx *Context) NewMapWithType(meta *Map, elements []MapPair) (*Map, error) {
 	if meta.name == nil {
 		return nil, errors.New("meta argument is not a metamap")
@@ -838,6 +874,16 @@ func (ctx *Context) NewMapWithType(meta *Map, elements []MapPair) (*Map, error) 
 	return result, nil
 }
 
+// Create a new map containing the provided key-value pairs in insertion order,
+// and with a metamap of the provided type. Providing a nil or zero-length
+// elements slice will produce the empty map.
+//
+// Panics if elements contains a key or value that cannot be stored in a map,
+// or if meta is not a metamap.
+//
+// Key-value pairs passed to [Context.NewMapWithTypeOrPanic] must contain
+// un-owned keys and values, and ownership of the underlying elements slice is
+// transferred into [Context.NewMapWithTypeOrPanic].
 func (ctx *Context) NewMapWithTypeOrPanic(meta *Map, elements []MapPair) *Map {
 	result, err := ctx.NewMapWithType(meta, elements)
 	if err != nil {
@@ -846,6 +892,16 @@ func (ctx *Context) NewMapWithTypeOrPanic(meta *Map, elements []MapPair) *Map {
 	return result
 }
 
+// Create a new metamap containing the provided key-value pairs in insertion
+// order, and with the provided name. Providing a nil or zero-length elements
+// slice will produce the empty metamap.
+//
+// Produces an error if elements contains a key or value that cannot be stored
+// in a map.
+//
+// Key-value pairs passed to [Context.NewMetaMap] must contain un-owned keys
+// and values, and ownership of the underlying elements slice is transferred
+// into [Context.NewMetaMap].
 func (ctx *Context) NewMetaMap(name string, elements []MapPair) (*Map, error) {
 	result, err := ctx.NewMap(elements)
 	if err != nil {
@@ -855,6 +911,15 @@ func (ctx *Context) NewMetaMap(name string, elements []MapPair) (*Map, error) {
 	return result.Freeze().(*Map), nil
 }
 
+// Create a new metamap containing the provided key-value pairs in insertion
+// order, and with the provided name. Providing a nil or zero-length elements
+// slice will produce the empty metamap.
+//
+// Panics if elements contains a key or value that cannot be stored in a map.
+//
+// Key-value pairs passed to [Context.NewMetaMapOrPanic] must contain un-owned
+// keys and values, and ownership of the underlying elements slice is
+// transferred into [Context.NewMetaMapOrPanic].
 func (ctx *Context) NewMetaMapOrPanic(name string, elements []MapPair) *Map {
 	result, err := ctx.NewMetaMap(name, elements)
 	if err != nil {
