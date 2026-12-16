@@ -2038,7 +2038,7 @@ type mapData struct {
 
 type Map struct {
 	data  *mapData
-	meta  *Map    // Optional (non-nil implies that this is a mutable map)
+	meta  *Map    // Optional (non-nil implies that this is a typed map)
 	name  *string // Optional (non-nil implies that this is a frozen metamap)
 	state containerState
 }
