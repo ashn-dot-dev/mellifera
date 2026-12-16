@@ -5811,15 +5811,12 @@ func (self *AstExpressionMkref) eval(ctx *Context, env *Environment) (*Reference
 	chain := []Value{}
 	value, err := evalLvalue(self.Lhs, ctx, env, &chain)
 	if err != nil {
+		for _, v := range chain {
+			unmarkReferenced(v)
+		}
 		return nil, nil, err
 	}
-	marked := []Value{}
-	for _, v := range chain {
-		markReferenced(v)
-		marked = append(marked, v)
-	}
-	marked = append(marked, value)
-	return ctx.newReference(value), marked, nil
+	return ctx.newReference(value), append(chain, value), nil
 }
 
 func (self *AstExpressionMkref) Eval(ctx *Context, env *Environment) (Value, error) {
@@ -5908,9 +5905,14 @@ func (self *AstExpressionFunctionCall) Eval(ctx *Context, env *Environment) (Val
 		// or by reference, depending on whether the function was declared
 		// with:
 		//
-		//	function(self) { ... }   # pass by value
-		//	function.&(self) { ... } # pass by reference
+		//	function(self, ...) { ... }   # pass by value
+		//	function.&(self, ...) { ... } # pass by reference
 		chain := []Value{}
+		defer func() {
+			for _, value := range chain {
+				unmarkReferenced(value)
+			}
+		}()
 		store, err := evalLvalue(accessDot.Store, ctx, env, &chain)
 		if err != nil {
 			return nil, err
@@ -5958,29 +5960,20 @@ func (self *AstExpressionFunctionCall) Eval(ctx *Context, env *Environment) (Val
 		// by copy (value.* -> pass by value), or a passthrough of the existing
 		// reference (pass by reference).
 		if callableSelfIsPassedByReference(function) {
-			for _, value := range chain {
-				markReferenced(value)
-			}
+			// function.&(self, ...) -> pass by reference
 			if storeIsSelfReference {
 				// Reference passthrough (auto-deref)
 				callableSelfArgument = store
 			} else {
 				// value.& -> pass by reference
 				callableSelfArgument = ctx.newReference(store)
+				// The implicit `self` reference is guaranteed not to escape
+				// the lexical environment of the callee, and can be safely
+				// unmarked after control returns from the invoked function.
+				defer unmarkReferenced(store)
 			}
-
-			// The implicit `self` reference is guaranteed not to escape the
-			// lexical environment of the callee, and can be safely unmarked
-			// after control returns from the invoked function.
-			defer func() {
-				for _, value := range chain {
-					unmarkReferenced(value)
-				}
-				if !storeIsSelfReference {
-					unmarkReferenced(store)
-				}
-			}()
 		} else {
+			// function(self, ...) -> pass by value
 			if storeIsSelfReference {
 				// value.* -> pass by value (auto-deref)
 				callableSelfArgument = store.(*Reference).data.Copy()
@@ -5988,6 +5981,13 @@ func (self *AstExpressionFunctionCall) Eval(ctx *Context, env *Environment) (Val
 				// value -> pass by value
 				callableSelfArgument = store.Copy()
 			}
+			// The store has been Copy()-ed, so values along the store access
+			// chain are no longer being referenced, and should (conceptually
+			// at least) not outlive the resulting Copy()-ed value.
+			for _, value := range chain {
+				unmarkReferenced(value)
+			}
+			chain = nil
 		}
 	} else {
 		function, err = self.Function.Eval(ctx, env)
@@ -6232,33 +6232,46 @@ func (self AstStatementFor) IntoValue(ctx *Context) Value {
 }
 
 func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, error) {
-	collection, error := self.Collection.Eval(ctx, env)
-	if error != nil {
-		return ControlFlow{}, error
-	}
-
 	isReferenceIteration := self.KIsReference || self.VIsReference
+	var collection Value = nil
+	var err error = nil
+
 	if isReferenceIteration {
 		// Reference iteration aliases elements from the original collection.
-		// The collection is specifically *not* copied here, since updates
+		// The collection is specifically *not* Copy()-ed here, since updates
 		// through referenced values should be observed in that original
 		// collection.
+		//
+		// The referenced collection can be safely unmarked after iteration, as
+		// collection is local to this Eval() call, cannot be directly copied,
+		// every value element that is iterated over is created via a Copy()
+		// operation, and any key or value reference to a collection element
+		// will not escape the lexical scope in which it was created.
+		chain := []Value{}
+		defer func() {
+			for _, value := range chain {
+				unmarkReferenced(value)
+			}
+		}()
+		collection, err = evalLvalue(self.Collection, ctx, env, &chain)
+		if err != nil {
+			return ControlFlow{}, err
+		}
 		collection.CopyOnWrite()
 		markReferenced(collection)
-		// The referenced collection can be safely unmarked here, as collection
-		// is local to this Eval() call, cannot be directly copied, every value
-		// element that is iterated over is created via a Copy() operation, and
-		// any key or value reference to a collection element will not escape
-		// the lexical scope in which it was created.
 		defer unmarkReferenced(collection)
 	} else {
 		// Value iteration iterates over copies of each element, so we iterate
 		// over a shallow copy of the collection to allow modification of that
 		// original collection during iteration.
+		collection, err = self.Collection.Eval(ctx, env)
+		if err != nil {
+			return ControlFlow{}, err
+		}
+		// The collection can be safely unmarked after iteration, as collection
+		// is local to this Eval() call, cannot be directly copied, and every
+		// element that is iterated over is created via a Copy() operation.
 		collection = collection.Copy()
-		// The collection can be safely unmarked here, as collection is local
-		// to this Eval() call, cannot be directly copied, and every element
-		// that is iterated over is created via a Copy() operation.
 		defer unmarkUsed(collection)
 	}
 
@@ -6724,8 +6737,11 @@ func (self AstStatementAssignment) IntoValue(ctx *Context) Value {
 // access operation, so that modification of nested values will not mutate
 // shared objects pointed to by semantically separate values.
 //
-// If `chain` is not nil, then each value in the post-copy-on-write access
-// chain to the evaluated value will be recorded by appending to `*chain`.
+// Each value in the post-copy-on-write access chain is marked as referenced
+// and appended to `*chain`. It is the responsibility of the caller to unmark
+// those references after the duration in which the lvalue is live.
+//
+// The returned value is *not* copied or marked.
 func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Value) (Value, error) {
 	if exprAccessIndex, ok := expr.(*AstExpressionAccessIndex); ok {
 		innerStore, err := evalLvalue(exprAccessIndex.Store, ctx, env, chain)
@@ -6733,9 +6749,8 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 			return nil, err
 		}
 		innerStore.CopyOnWrite()
-		if chain != nil {
-			*chain = append(*chain, innerStore)
-		}
+		markReferenced(innerStore)
+		*chain = append(*chain, innerStore)
 
 		field, err := exprAccessIndex.Field.Eval(ctx, env)
 		if err != nil {
@@ -6782,9 +6797,8 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 		if storeReference, ok := innerStore.(*Reference); ok {
 			storeDeref := storeReference.data
 			storeDeref.CopyOnWrite()
-			if chain != nil {
-				*chain = append(*chain, storeDeref)
-			}
+			markReferenced(storeDeref)
+			*chain = append(*chain, storeDeref)
 
 			if storeDerefVector, ok := storeDeref.(*Vector); ok {
 				return accessVector(storeDerefVector)
@@ -6810,9 +6824,8 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 			return nil, err
 		}
 		innerStore.CopyOnWrite()
-		if chain != nil {
-			*chain = append(*chain, innerStore)
-		}
+		markReferenced(innerStore)
+		*chain = append(*chain, innerStore)
 
 		field := exprAccessScope.Field.Name
 
@@ -6834,9 +6847,8 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 		if storeReference, ok := innerStore.(*Reference); ok {
 			storeDeref := storeReference.data
 			storeDeref.CopyOnWrite()
-			if chain != nil {
-				*chain = append(*chain, storeDeref)
-			}
+			markReferenced(storeDeref)
+			*chain = append(*chain, storeDeref)
 
 			if storeDerefMap, ok := storeDeref.(*Map); ok {
 				return accessMap(storeDerefMap)
@@ -6859,9 +6871,8 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 			return nil, err
 		}
 		innerStore.CopyOnWrite()
-		if chain != nil {
-			*chain = append(*chain, innerStore)
-		}
+		markReferenced(innerStore)
+		*chain = append(*chain, innerStore)
 
 		field := exprAccessDot.Field.Name
 
@@ -6883,9 +6894,8 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 		if storeReference, ok := innerStore.(*Reference); ok {
 			storeDeref := storeReference.data
 			storeDeref.CopyOnWrite()
-			if chain != nil {
-				*chain = append(*chain, storeDeref)
-			}
+			markReferenced(storeDeref)
+			*chain = append(*chain, storeDeref)
 
 			if storeDerefMap, ok := storeDeref.(*Map); ok {
 				return accessMap(storeDerefMap)
@@ -6931,9 +6941,15 @@ func (self *AstStatementAssignment) Eval(ctx *Context, env *Environment) (Contro
 	var store Value
 	var field Value
 	var err error
+	chain := []Value{}
+	defer func() {
+		for _, value := range chain {
+			unmarkReferenced(value)
+		}
+	}()
 
 	if lhsAccessIndex, ok := self.Lhs.(*AstExpressionAccessIndex); ok {
-		store, err = evalLvalue(lhsAccessIndex.Store, ctx, env, nil)
+		store, err = evalLvalue(lhsAccessIndex.Store, ctx, env, &chain)
 		if err != nil {
 			return ControlFlow{}, err
 		}
@@ -6942,13 +6958,13 @@ func (self *AstStatementAssignment) Eval(ctx *Context, env *Environment) (Contro
 			return ControlFlow{}, err
 		}
 	} else if lhsAccessDot, ok := self.Lhs.(*AstExpressionAccessDot); ok {
-		store, err = evalLvalue(lhsAccessDot.Store, ctx, env, nil)
+		store, err = evalLvalue(lhsAccessDot.Store, ctx, env, &chain)
 		if err != nil {
 			return ControlFlow{}, err
 		}
 		field = lhsAccessDot.Field.Name
 	} else if lhsAccessScope, ok := self.Lhs.(*AstExpressionAccessScope); ok {
-		store, err = evalLvalue(lhsAccessScope.Store, ctx, env, nil)
+		store, err = evalLvalue(lhsAccessScope.Store, ctx, env, &chain)
 		if err != nil {
 			return ControlFlow{}, err
 		}

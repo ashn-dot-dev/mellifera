@@ -1,3 +1,4 @@
+# nominal case modifying a map with shared data
 let x = {"foo": {"bar": 123}};
 let y = x;
 println($`x is {x}`);
@@ -9,6 +10,7 @@ println($`y is now {y}`);
 
 print("\n");
 
+# nominal case modifying a map with shared data (nested)
 let x = {"foo": {"bar": 123}};
 let y = x;
 println($`x is {x}`);
@@ -20,6 +22,45 @@ println($`y is now {y}`);
 
 print("\n");
 
+# nominal case modifying a map with shared data (nested with self assignment)
+let x = {"foo": {"bar": 123}};
+let y = x;
+println($`x is {x}`);
+println($`y is {y}`);
+y["foo"]["bar"] = y;
+println($`y["foo"]["bar"] = y;`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a map that changes mid assignment
+let x = {"foo": {"bar": 123}};
+let y = x;
+let f = function() { y = {"abc": 123}; return "foo"; };
+println($`x is {x}`);
+println($`y is {y}`);
+y[f()] = "baz";
+println($`y[f()] = "baz";`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a map that changes mid assignment (with self assignment)
+let x = {"foo": {"bar": 123}};
+let y = x;
+let f = function() { y = {"abc": 123}; return "foo"; };
+println($`x is {x}`);
+println($`y is {y}`);
+y[f()] = y;
+println($`y[f()] = y;`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a map copied as a function argument
 let x = {"foo": {"bar": 123}};
 let y = x;
 println($`x is {x}`);
@@ -47,6 +88,24 @@ println($`y is now {y} (outside function)`);
 # y["foo"]["bar"] = 456;
 # x is now {"foo": {"bar": 123}}
 # y is now {"foo": {"bar": 456}}
+#
+# x is {"foo": {"bar": 123}}
+# y is {"foo": {"bar": 123}}
+# y["foo"]["bar"] = y;
+# x is now {"foo": {"bar": 123}}
+# y is now {"foo": {"bar": {"foo": {"bar": 123}}}}
+#
+# x is {"foo": {"bar": 123}}
+# y is {"foo": {"bar": 123}}
+# y[f()] = "baz";
+# x is now {"foo": {"bar": 123}}
+# y is now {"abc": 123}
+#
+# x is {"foo": {"bar": 123}}
+# y is {"foo": {"bar": 123}}
+# y[f()] = y;
+# x is now {"foo": {"bar": 123}}
+# y is now {"abc": 123}
 #
 # x is {"foo": {"bar": 123}}
 # y is {"foo": {"bar": 123}}
