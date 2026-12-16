@@ -567,6 +567,18 @@ func NewContext() *Context {
 	})
 	ctx.referenceMeta = ctx.NewMetaMapOrPanic("reference", nil)
 
+	// Fix the metamaps for core types, some of which are initialized before
+	// the map metamap is itself initialized.
+	ctx.functionMeta.meta = ctx.mapMeta
+	ctx.booleanMeta.meta = ctx.mapMeta
+	ctx.numberMeta.meta = ctx.mapMeta
+	ctx.stringMeta.meta = ctx.mapMeta
+	ctx.regexpMeta.meta = ctx.mapMeta
+	ctx.vectorMeta.meta = ctx.mapMeta
+	ctx.mapMeta.meta = ctx.mapMeta
+	ctx.setMeta.meta = ctx.mapMeta
+	ctx.referenceMeta.meta = ctx.mapMeta
+
 	ctx.Null = &Null{}
 
 	ctx.True = &Boolean{true}
