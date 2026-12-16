@@ -547,7 +547,7 @@ func BuiltinJsTypeof(ctx *mellifera.Context) *mellifera.Builtin {
 		//
 		//	jsValue.InstanceOf(js.Global().Get("BigInt")
 		//
-		// will fail with the Go runtime erronously returning false for this
+		// will fail with the Go runtime erroneously returning false for this
 		// expression.
 		//
 		// [1]: https://github.com/golang/go/issues/72050#issuecomment-4346819262

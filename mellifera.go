@@ -227,8 +227,8 @@ func moveOrCopy(value Value) Value {
 }
 
 // Decrement the shared use count of the underlying shared data held by this
-// value. This operation is only valid when it is known that that the marked
-// value is *guaranteed* to be currently unreachable.
+// value. This operation is only valid when it is known that the marked value
+// is *guaranteed* to be currently unreachable.
 func unmarkUsed(value Value) {
 	switch v := value.(type) {
 	case *Vector:
@@ -1051,7 +1051,7 @@ func (ctx *Context) NewValueFromSource(name string, source string) (Value, error
 // Create a new value from the provided Mellifera source code, executed within
 // a child environment of the base environment.
 //
-// Panics an error if evaluation of the provided source code fails.
+// Panics if evaluation of the provided source code fails.
 func (ctx *Context) NewValueFromSourceOrPanic(name string, source string) Value {
 	value, err := ctx.NewValueFromSource(name, source)
 	if err != nil {
@@ -1733,7 +1733,7 @@ type orderedHashMap struct {
 	// Large Mode: Non-nil slice (including dead entries) in insertion order.
 	large []orderedHashMapLargeEntry
 	// Open-addressing index with len(index) as a power of two, where elements
-	// are entry indices that in the free, live, or dead state.
+	// are entry indices that are in the free, live, or dead state.
 	index []int32
 	live  int // Count of live entries.
 	dead  int // Count of dead entries (large mode only).
@@ -9459,9 +9459,9 @@ func BuiltinRegexpMatch(ctx *Context) Value {
 }
 
 // Returns a vector of vectors containing each non-overlapping occurrence of
-// the regular expression withinin the provided string. This function does
-// *not* update the environment regular expression match state (e.g. $0, $1,
-// etc. is not changed).
+// the regular expression within the provided string. This function does *not*
+// update the environment regular expression match state (e.g. $0, $1, etc. is
+// not changed).
 func BuiltinRegexpMatchAll(ctx *Context) Value {
 	return ctx.NewBuiltin("regexp::match_all", []Type{TVal(REGEXP), TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Regexp)
