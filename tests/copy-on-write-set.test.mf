@@ -1,3 +1,4 @@
+# nominal case modifying a set with shared data
 let x = {"foo", "bar"};
 let y = x;
 println($`x is {x}`);
@@ -9,6 +10,7 @@ println($`y is now {y}`);
 
 print("\n");
 
+# nominal case modifying a set with shared data (nested)
 let x = {"foo", "bar"};
 let y = x;
 println($`x is {x}`);
@@ -20,6 +22,45 @@ println($`y is now {y}`);
 
 print("\n");
 
+# nominal case modifying a set with shared data (nested with self insertion)
+let x = {"foo", "bar"};
+let y = x;
+println($`x is {x}`);
+println($`y is {y}`);
+y.insert(y);
+println($`y.insert(y);`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a set that changes mid assignment
+let x = {"foo", "bar"};
+let y = x;
+let f = function() { y = {"abc"}; return "baz"; };
+println($`x is {x}`);
+println($`y is {y}`);
+y.insert(f());
+println($`y.insert(f())`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a set that changes mid assignment (with self assignment)
+let x = {"foo", "bar"};
+let y = x;
+let f = function() { y = {"abc"}; return y; };
+println($`x is {x}`);
+println($`y is {y}`);
+y.insert(f());
+println($`y.insert(f())`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a set copied as a function argument
 let x = {"foo", "bar"};
 let y = x;
 println($`x is {x}`);
@@ -47,6 +88,24 @@ println($`y is now {y} (outside function)`);
 # y.remove("foo");
 # x is now {"foo", "bar"}
 # y is now {"bar"}
+#
+# x is {"foo", "bar"}
+# y is {"foo", "bar"}
+# y.insert(y);
+# x is now {"foo", "bar"}
+# y is now {"foo", "bar", {"foo", "bar"}}
+#
+# x is {"foo", "bar"}
+# y is {"foo", "bar"}
+# y.insert(f())
+# x is now {"foo", "bar"}
+# y is now {"abc"}
+#
+# x is {"foo", "bar"}
+# y is {"foo", "bar"}
+# y.insert(f())
+# x is now {"foo", "bar"}
+# y is now {"abc"}
 #
 # x is {"foo", "bar"}
 # y is {"foo", "bar"}

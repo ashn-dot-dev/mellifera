@@ -1,3 +1,4 @@
+# nominal case modifying a vector with shared data
 let x = ["foo", ["bar"]];
 let y = x;
 println($`x is {x}`);
@@ -9,6 +10,7 @@ println($`y is now {y}`);
 
 print("\n");
 
+# nominal case modifying a vector with shared data (nested)
 let x = ["foo", ["bar"]];
 let y = x;
 println($`x is {x}`);
@@ -20,6 +22,45 @@ println($`y is now {y}`);
 
 print("\n");
 
+# nominal case modifying a vector with shared data (nested with self assignment)
+let x = ["foo", ["bar"]];
+let y = x;
+println($`x is {x}`);
+println($`y is {y}`);
+y[1][0] = y;
+println($`y[1][0] = y;`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a vector that changes mid assignment
+let x = ["foo", ["bar"]];
+let y = x;
+let f = function() { y = ["abc"]; return 0; };
+println($`x is {x}`);
+println($`y is {y}`);
+y[f()] = "baz";
+println($`y[f()] = "baz";`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a vector that changes mid assignment (with self assignment)
+let x = ["foo", ["bar"]];
+let y = x;
+let f = function() { y = ["abc"]; return 0; };
+println($`x is {x}`);
+println($`y is {y}`);
+y[f()] = y;
+println($`y[f()] = y;`);
+println($`x is now {x}`);
+println($`y is now {y}`);
+
+print("\n");
+
+# modifying a vector copied as a function argument
 let x = ["foo", ["bar"]];
 let y = x;
 println($`x is {x}`);
@@ -48,6 +89,24 @@ println($`y is now {y} (outside function)`);
 # y[1][0] = "baz";
 # x is now ["foo", ["bar"]]
 # y is now ["foo", ["baz"]]
+#
+# x is ["foo", ["bar"]]
+# y is ["foo", ["bar"]]
+# y[1][0] = y;
+# x is now ["foo", ["bar"]]
+# y is now ["foo", [["foo", ["bar"]]]]
+#
+# x is ["foo", ["bar"]]
+# y is ["foo", ["bar"]]
+# y[f()] = "baz";
+# x is now ["foo", ["bar"]]
+# y is now ["abc"]
+#
+# x is ["foo", ["bar"]]
+# y is ["foo", ["bar"]]
+# y[f()] = y;
+# x is now ["foo", ["bar"]]
+# y is now ["abc"]
 #
 # x is ["foo", ["bar"]]
 # y is ["foo", ["bar"]]
