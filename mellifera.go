@@ -737,7 +737,7 @@ func (ctx *Context) NewString(data string) *String {
 	return &String{data}
 }
 
-// Create a new string using fmt.Printf()-style formatting.
+// Create a new string using [fmt.Printf]-style formatting.
 func (ctx *Context) NewStringf(format string, args ...any) *String {
 	return &String{fmt.Sprintf(format, args...)}
 }
