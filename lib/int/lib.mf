@@ -269,7 +269,7 @@ let s32 = fixed_width(32, "signed");
 #
 # limbs:
 # Vector of u24 numbers representing the magnitude of the integer. A limb size
-# of 24 is used so that the product of two limbs is will always safely fit in a
+# of 24 is used so that the product of two limbs will always safely fit in a
 # number result without rounding while being exactly three octets in size.
 let u24 = fixed_width(24, "unsigned");
 let normalized = function(integer) {
