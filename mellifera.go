@@ -6619,17 +6619,27 @@ func (self *AstStatementTry) Eval(ctx *Context, env *Environment) (ControlFlow, 
 	result, err := self.TryBlock.Eval(ctx, tryEnv)
 	tryEnv.tryReuse()
 	if err != nil {
-		error, ok := err.(Error)
-		if !ok {
-			return ControlFlow{}, err
+		if e, ok := err.(Error); ok {
+			catchEnv := NewEnvironment(env)
+			catchValue := e.Value.Copy()
+			if self.CatchIdentifier != nil {
+				catchEnv.letWithLocation(self.CatchIdentifier.Name.data, catchValue, self.CatchIdentifier.Location)
+			}
+			result, err := self.CatchBlock.Eval(ctx, catchEnv)
+			catchEnv.tryReuse()
+			return result, err
 		}
-		catchEnv := NewEnvironment(env)
-		if self.CatchIdentifier != nil {
-			catchEnv.letWithLocation(self.CatchIdentifier.Name.data, error.Value.Copy(), self.CatchIdentifier.Location)
+		if e, ok := err.(ParseError); ok {
+			catchEnv := NewEnvironment(env)
+			catchValue := ctx.NewString(e.why)
+			if self.CatchIdentifier != nil {
+				catchEnv.letWithLocation(self.CatchIdentifier.Name.data, catchValue, self.CatchIdentifier.Location)
+			}
+			result, err := self.CatchBlock.Eval(ctx, catchEnv)
+			catchEnv.tryReuse()
+			return result, err
 		}
-		result, err := self.CatchBlock.Eval(ctx, catchEnv)
-		catchEnv.tryReuse()
-		return result, err
+		return ControlFlow{}, err
 	}
 	if result.Kind == ControlFlowReturn {
 		return result, nil
