@@ -108,6 +108,12 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 			lexer := mellifera.NewLexer(ctx, source, &mellifera.SourceLocation{p, 1})
 			parser, err := mellifera.NewParser(&lexer)
 			if err != nil {
+				if e, ok := err.(mellifera.ParseError); ok {
+					return nil, e
+				}
+				if e, ok := err.(mellifera.Error); ok {
+					return nil, e
+				}
 				return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
 			}
 			program, err := parser.ParseProgram()
