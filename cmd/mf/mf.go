@@ -53,11 +53,6 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("expected string module directory value, received %v", moduleDirectory))
 		}
 
-		// Always restore module fields.
-		defer (func() {
-			_ = ctx.BaseEnvironment.Set("module", moduleMap)
-		})()
-
 		var result mellifera.Value = nil
 		paths := []string{}
 		if filepath.IsAbs(target.Data()) {
@@ -90,15 +85,6 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 				return cached, nil
 			}
 
-			importModuleMap := ctx.NewMapOrPanic([]mellifera.MapPair{
-				{ctx.NewString("path"), ctx.NewString(absolute)},
-				{ctx.NewString("file"), ctx.NewString(filepath.Base(absolute))},
-				{ctx.NewString("directory"), ctx.NewString(filepath.Dir(absolute))},
-			}).Freeze()
-			if err := ctx.BaseEnvironment.Set("module", importModuleMap); err != nil {
-				return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
-			}
-
 			bytes, err := os.ReadFile(absolute)
 			if err != nil {
 				continue
@@ -126,7 +112,14 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 				}
 				return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
 			}
-			result, err = program.Eval(ctx, mellifera.NewEnvironment(ctx.BaseEnvironment))
+
+			env := mellifera.NewEnvironment(ctx.BaseEnvironment)
+			env.Let("module", ctx.NewMapOrPanic([]mellifera.MapPair{
+				{ctx.NewString("path"), ctx.NewString(absolute)},
+				{ctx.NewString("file"), ctx.NewString(filepath.Base(absolute))},
+				{ctx.NewString("directory"), ctx.NewString(filepath.Dir(absolute))},
+			}).Freeze())
+			result, err = program.Eval(ctx, env)
 			if err != nil {
 				if e, ok := err.(mellifera.Error); ok {
 					return nil, e
