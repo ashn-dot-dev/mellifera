@@ -40,6 +40,17 @@ catch err {
     println(err);
 }
 
+# Ensure that importing a module correctly sets it the module::path,
+# module::file, and module::directory fields.
+try {
+    assert(import("import/return-module-path.mf").ends_with("import/return-module-path.mf"));
+    assert(import("import/return-module-directory.mf").ends_with("/import"));
+    assert(import("import/return-module-file.mf").ends_with("return-module-file.mf"));
+}
+catch err {
+    println(err);
+}
+
 # Ensure that the module field is properly restored after successful import.
 try {
     assert(module::path.ends_with("import.test.mf"));
