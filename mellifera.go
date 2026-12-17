@@ -9877,7 +9877,7 @@ func BuiltinVectorReduce(ctx *Context) Value {
 func BuiltinVectorFold(ctx *Context) Value {
 	return ctx.NewBuiltin("vector::fold", []Type{TVal(VECTOR), TVal(ANY), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Vector)
-		accumulator := arguments[1]
+		accumulator := arguments[1].Copy()
 
 		for _, element := range self.elements() {
 			result, err := call(ctx, nil, arguments[2], []Value{accumulator.Copy(), element.Copy()})
@@ -10818,7 +10818,7 @@ func BuiltinSetReduce(ctx *Context) Value {
 		}
 
 		elements := self.Elements()
-		accumulator := elements[0]
+		accumulator := elements[0].Copy()
 		for _, element := range elements[1:] {
 			result, err := call(ctx, nil, arguments[1], []Value{accumulator.Copy(), element.Copy()})
 			if err != nil {
@@ -10834,7 +10834,7 @@ func BuiltinSetReduce(ctx *Context) Value {
 func BuiltinSetFold(ctx *Context) Value {
 	return ctx.NewBuiltin("set::fold", []Type{TVal(SET), TVal(ANY), TVal(CALLABLE)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Set)
-		accumulator := arguments[1]
+		accumulator := arguments[1].Copy()
 
 		for _, element := range self.Elements() {
 			result, err := call(ctx, nil, arguments[2], []Value{accumulator.Copy(), element.Copy()})
