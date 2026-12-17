@@ -1,5 +1,1 @@
-assert(
-    module::path.ends_with(`tests/module-path.test.mf`) # [Unix] /path/to/mf/tests/module-path.test.mf
-    or
-    module::path.ends_with(`tests\module-path.test.mf`) # [Windows] C:\path\to\mf\tests\module-path.test.mf
-);
+assert(module::path.ends_with(`tests/module-path.test.mf`)); # /path/to/mf/tests/module-path.test.mf
