@@ -4322,13 +4322,19 @@ func (self AstExpressionRegexpGroup) IntoValue(ctx *Context) Value {
 func (self *AstExpressionRegexpGroup) Eval(ctx *Context, env *Environment) (Value, error) {
 	match, ok := env.getRegexpMatch()
 	if !ok {
-		return nil, NewError(nil, ctx.NewString("regular expression did not match"))
+		return nil, NewError(
+			self.Location,
+			ctx.NewString("regular expression did not match"),
+		)
 	}
 
 	bgnIndex := (2 * self.Group)
 	endIndex := (2 * self.Group) + 2
 	if bgnIndex < 0 || endIndex > len(match.result) {
-		return nil, NewError(nil, ctx.NewStringf("out-of-bounds regular expression capture group %v", self.Group))
+		return nil, NewError(
+			self.Location,
+			ctx.NewStringf("out-of-bounds regular expression capture group %v", self.Group),
+		)
 	}
 
 	groupBgnEnd := match.result[bgnIndex:endIndex]
