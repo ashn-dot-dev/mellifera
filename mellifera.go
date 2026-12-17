@@ -3192,7 +3192,7 @@ func (self *Lexer) lexNumber() (Token, error) {
 			if errors.Is(err, strconv.ErrRange) {
 				// From https://pkg.go.dev/strconv#ParseFloat:
 				//
-				// > f s is syntactically well-formed but is more than 1/2 ULP
+				// > If s is syntactically well-formed but is more than 1/2 ULP
 				// > away from the largest floating point number of the given
 				// > size, ParseFloat returns f = > ±Inf, err.Err = ErrRange.
 				//
