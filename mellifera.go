@@ -11088,7 +11088,7 @@ return range;
 func BuiltinMin(ctx *Context) Value {
 	function := ctx.NewValueFromSourceOrPanic("min", `
 let min = function(a, b) {
-	if a <= b {
+	if a <= b or b == NaN {
 		return a;
 	}
 	return b;
@@ -11104,7 +11104,7 @@ return min;
 func BuiltinMax(ctx *Context) Value {
 	function := ctx.NewValueFromSourceOrPanic("max", `
 let max = function(a, b) {
-	if a >= b {
+	if a >= b or a == NaN {
 		return a;
 	}
 	return b;
