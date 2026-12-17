@@ -41,6 +41,8 @@ try { json::decode("Na"); } catch err { println($"error: {err}"); } # first two 
 try { json::decode("I"); } catch err { println($"error: {err}"); } # first character of Inf
 try { json::decode("In"); } catch err { println($"error: {err}"); } # first two characters of Inf
 try { json::decode("{}extra"); } catch err { println($"error: {err}"); } # extra characters after valid JSON
+try { json::decode("[]]"); } catch err { println($"error: {err}"); } # extra characters after valid JSON
+try { json::decode("{}}"); } catch err { println($"error: {err}"); } # extra characters after valid JSON
 ################################################################################
 # null
 #
@@ -73,3 +75,5 @@ try { json::decode("{}extra"); } catch err { println($"error: {err}"); } # extra
 # error: cannot JSON-decode string "I"
 # error: cannot JSON-decode string "In"
 # error: cannot JSON-decode string "{}extra"
+# error: cannot JSON-decode string "[]]"
+# error: cannot JSON-decode string "{}}"

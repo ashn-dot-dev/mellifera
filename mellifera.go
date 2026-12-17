@@ -11389,7 +11389,7 @@ func BuiltinJsonDecode(ctx *Context) Value {
 		}
 
 		// Check for trailing data after the first JSON value
-		if dec.More() {
+		if _, err := dec.Token(); !errors.Is(err, io.EOF) {
 			return nil, NewError(nil, ctx.NewStringf("cannot JSON-decode string %v", encoded))
 		}
 
