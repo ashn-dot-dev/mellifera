@@ -697,11 +697,6 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("expected module map to contain `path`, `file` and `directory` values, received %v", module))
 		}
 
-		// Always restore module fields.
-		defer (func() {
-			_ = ctx.BaseEnvironment.Set("module", moduleMap)
-		})()
-
 		fs, err := ctx.BaseEnvironment.Get("@fs")
 		if err != nil {
 			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
@@ -730,15 +725,6 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 
 			if cached, ok := ctx.GetModule(p); ok {
 				return cached, nil
-			}
-
-			importModuleMap := ctx.NewMapOrPanic([]mellifera.MapPair{
-				{ctx.NewString("path"), ctx.NewString(p)},
-				{ctx.NewString("file"), ctx.NewString(path.Base(p))},
-				{ctx.NewString("directory"), ctx.NewString(path.Dir(p))},
-			}).Freeze()
-			if err := ctx.BaseEnvironment.Set("module", importModuleMap); err != nil {
-				return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
 			}
 
 			// Directly map string filenames to text content. This is a flat
@@ -775,7 +761,14 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 				}
 				return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
 			}
-			result, err = program.Eval(ctx, mellifera.NewEnvironment(ctx.BaseEnvironment))
+
+			env := mellifera.NewEnvironment(ctx.BaseEnvironment)
+			env.Let("module", ctx.NewMapOrPanic([]mellifera.MapPair{
+				{ctx.NewString("path"), ctx.NewString(p)},
+				{ctx.NewString("file"), ctx.NewString(path.Base(p))},
+				{ctx.NewString("directory"), ctx.NewString(path.Dir(p))},
+			}).Freeze())
+			result, err = program.Eval(ctx, env)
 			if err != nil {
 				if e, ok := err.(mellifera.Error); ok {
 					return nil, e
