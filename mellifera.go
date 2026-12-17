@@ -9040,7 +9040,7 @@ func BuiltinNumberFormat(ctx *Context) Value {
 			}
 			if altf != "" && zero != "" && wstr != "" {
 				// For some reason, Go's printf-family of functions exclude the
-				// 0b/Oo/0x/0X prefix from the width when zero-padding. Reduce
+				// 0b/0o/0x/0X prefix from the width when zero-padding. Reduce
 				// the width by 2 so that the actual minimum output width
 				// matches the requested minimum output width.
 				n, err := strconv.Atoi(wstr)
