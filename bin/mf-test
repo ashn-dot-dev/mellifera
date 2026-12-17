@@ -28,6 +28,9 @@ if [ -z "${MELLIFERA_HOME}" ]; then
 fi
 MELLIFERA_PROG="${MELLIFERA_HOME}/bin/mf"
 
+TMP=$(mktemp -d)
+trap '{ rm -rf -- "${TMP}"; }' EXIT
+
 TESTSRUN=0
 FAILURES=0
 
@@ -51,11 +54,9 @@ test() {
     if [ "${EXPECTED}" = "${RECEIVED}" ]; then
         echo '[= PASS =]'
     else
-        TMPDIR=$(mktemp -d)
-        trap '{ rm -rf -- "${TMPDIR}"; }' EXIT
-        printf '%s\n' "${EXPECTED}" >"${TMPDIR}/expected"
-        printf '%s\n' "${RECEIVED}" >"${TMPDIR}/received"
-        diff "${TMPDIR}/expected" "${TMPDIR}/received" || true
+        printf '%s\n' "${EXPECTED}" >"${TMP}/expected"
+        printf '%s\n' "${RECEIVED}" >"${TMP}/received"
+        diff "${TMP}/expected" "${TMP}/received" || true
         echo '[= FAIL =]'
         FAILURES=$((FAILURES + 1))
     fi
