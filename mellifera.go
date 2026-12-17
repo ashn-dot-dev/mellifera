@@ -3194,7 +3194,7 @@ func (self *Lexer) lexNumber() (Token, error) {
 				//
 				// > If s is syntactically well-formed but is more than 1/2 ULP
 				// > away from the largest floating point number of the given
-				// > size, ParseFloat returns f = > ±Inf, err.Err = ErrRange.
+				// > size, ParseFloat returns f = ±Inf, err.Err = ErrRange.
 				//
 				// Mellifera chooses to accept this parsing as ±Inf without
 				// error.
@@ -4035,7 +4035,7 @@ type ControlFlow struct {
 }
 
 // Update the name values of named functions that are children somewhere in
-// this map, either direct map-level values or a descendent of another map.
+// this map, either direct map-level values or a descendant of another map.
 func updateNamedFunctions(ctx *Context, ast *AstExpressionMap, prefix string) {
 	for _, pair := range ast.Elements {
 		k := pair.Key
