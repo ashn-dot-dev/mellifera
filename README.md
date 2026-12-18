@@ -2,8 +2,7 @@
 
 Mellifera is a scripting language featuring mutable value semantics with
 explicit references, structural equality, copy-on-write data sharing, strong
-dynamic typing, and a lightweight nominal type system with structural
-protocols.
+dynamic typing, and a lightweight structural type system.
 
 ```
 println("hello 🐝");
