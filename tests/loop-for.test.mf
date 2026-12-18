@@ -4,6 +4,14 @@ for x in 3 {
 
 print("\n");
 
+function(r) {
+    for x in r {
+        println($`x is {x}`);
+    }
+}(3.&);
+
+print("\n");
+
 try {
     for x in -3 { }
 } catch err {
@@ -37,6 +45,14 @@ for x in v {
 
 print("\n");
 
+function(r) {
+    for x in r {
+        println($`x is {repr(x)}`);
+    }
+}(["a", "b", "c"].&);
+
+print("\n");
+
 let v = [{"foo"}, {"bar"}, {"baz"}];
 let i = 1;
 dumpln(v);
@@ -48,6 +64,18 @@ dumpln(v);
 
 print("\n");
 
+function(r) {
+    let i = 1;
+    dumpln(r.*);
+    for x.& in r {
+        x.*.insert(i);
+        i = i + 1;
+    }
+    dumpln(r.*);
+}([{"foo"}, {"bar"}, {"baz"}].&);
+
+print("\n");
+
 try {
     for k, v in v { }
 } catch err {
@@ -56,10 +84,18 @@ try {
 
 print("\n");
 
-let m = Map{"a": 123, "b": 456, "c": 789};
+let m = {"a": 123, "b": 456, "c": 789};
 for k, v in m {
     println($`k is {repr(k)}, v is {repr(v)}`);
 }
+
+print("\n");
+
+function(r) {
+    for k, v in r {
+        println($`k is {repr(k)}, v is {repr(v)}`);
+    }
+}({"a": 123, "b": 456, "c": 789}.&);
 
 print("\n");
 
@@ -82,10 +118,30 @@ dumpln(m);
 
 print("\n");
 
-let s = Set{"a", "b", "c"};
+function(r) {
+    let i = 1;
+    dumpln(r.*);
+    for _, v.& in r {
+        v.*.insert(i);
+        i = i + 1;
+    }
+    dumpln(r.*);
+}({"a": {"foo"}, "b": {"bar"}, "c": {"baz"}}.&);
+
+print("\n");
+
+let s = {"a", "b", "c"};
 for x in s {
     println($`x is {repr(x)}`);
 }
+
+print("\n");
+
+function(r) {
+    for x in s {
+        println($`x is {repr(x)}`);
+    }
+}({"a", "b", "c"}.&);
 
 print("\n");
 
@@ -357,6 +413,10 @@ dumpln(s);
 # x is 1
 # x is 2
 #
+# x is 0
+# x is 1
+# x is 2
+#
 # "integer -3 is outside the indexable integer range"
 # "integer 4294967296 is outside the indexable integer range"
 # "cannot use a key-reference over type number"
@@ -365,6 +425,13 @@ dumpln(s);
 # x is "a"
 # x is "b"
 # x is "c"
+#
+# x is "a"
+# x is "b"
+# x is "c"
+#
+# [{"foo"}, {"bar"}, {"baz"}]
+# [{"foo", 1}, {"bar", 2}, {"baz", 3}]
 #
 # [{"foo"}, {"bar"}, {"baz"}]
 # [{"foo", 1}, {"bar", 2}, {"baz", 3}]
@@ -375,10 +442,21 @@ dumpln(s);
 # k is "b", v is 456
 # k is "c", v is 789
 #
+# k is "a", v is 123
+# k is "b", v is 456
+# k is "c", v is 789
+#
 # "cannot use a key-reference over type map"
 #
 # {"a": {"foo"}, "b": {"bar"}, "c": {"baz"}}
 # {"a": {"foo", 1}, "b": {"bar", 2}, "c": {"baz", 3}}
+#
+# {"a": {"foo"}, "b": {"bar"}, "c": {"baz"}}
+# {"a": {"foo", 1}, "b": {"bar", 2}, "c": {"baz", 3}}
+#
+# x is "a"
+# x is "b"
+# x is "c"
 #
 # x is "a"
 # x is "b"
