@@ -55,6 +55,6 @@ try { println($`["foo", "bar", "baz"].sorted_by(returns_nan) is {["foo", "bar", 
 # "expected vector value for argument 1, received map"
 # "expected vector value for argument 1, received reference"
 #
-# "attempted < operation with types `number` and `string`"
+# "attempted < operation with types number and string"
 #
 # "comparison function returns_nan@[vector-sorted_by.test.mf, line 47] returned NaN"

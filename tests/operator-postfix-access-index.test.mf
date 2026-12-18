@@ -40,26 +40,26 @@ x["foo"] = "xyz";
 dumpln(x);
 try { dumpln(x["baz"]); } catch err { dumpln(err); }
 ################################################################################
-# "attempted to access field of type `null` with type `string`"
-# "attempted to access field of type `null` with type `number`"
-# "attempted to access field of type `boolean` with type `string`"
-# "attempted to access field of type `boolean` with type `number`"
-# "attempted to access field of type `number` with type `string`"
-# "attempted to access field of type `number` with type `number`"
-# "attempted to access field of type `string` with type `string`"
-# "attempted to access field of type `string` with type `number`"
+# "attempted to access field of type null with type string"
+# "attempted to access field of type null with type number"
+# "attempted to access field of type boolean with type string"
+# "attempted to access field of type boolean with type number"
+# "attempted to access field of type number with type string"
+# "attempted to access field of type number with type number"
+# "attempted to access field of type string with type string"
+# "attempted to access field of type string with type number"
 # "invalid vector access with index \"foo\" (cannot convert string into an integer)"
 # "foo"
 # 123
 # "invalid map access with field 0"
-# "attempted to access field of type `set` with type `string`"
-# "attempted to access field of type `set` with type `number`"
+# "attempted to access field of type set with type string"
+# "attempted to access field of type set with type number"
 # "invalid reference to number access with field \"foo\""
 # "invalid reference to number access with field 0"
-# "attempted to access field of type `function` with type `string`"
-# "attempted to access field of type `function` with type `number`"
-# "attempted to access field of type `function` with type `string`"
-# "attempted to access field of type `function` with type `number`"
+# "attempted to access field of type function with type string"
+# "attempted to access field of type function with type number"
+# "attempted to access field of type function with type string"
+# "attempted to access field of type function with type number"
 #
 # ["foo", "bar", "baz"]
 # ["foo", "xyz", "baz"]

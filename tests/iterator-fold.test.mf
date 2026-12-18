@@ -24,5 +24,5 @@ try {
 # 109
 #
 # "invalid function argument count (expected 1, received 2)"
-# "attempted + operation with types `number` and `string`"
+# "attempted + operation with types number and string"
 

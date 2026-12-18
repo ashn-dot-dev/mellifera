@@ -17,5 +17,5 @@ try { math::sum([123, "foo"].into_iterator()); } catch err { dumpln(err); }
 # 2
 # 9
 #
-# "attempted + operation with types `number` and `string`"
-# "attempted + operation with types `number` and `string`"
+# "attempted + operation with types number and string"
+# "attempted + operation with types number and string"

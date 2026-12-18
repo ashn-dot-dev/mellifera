@@ -16,4 +16,4 @@ try { println($`["foo", 123, "baz"].sorted() is {["foo", 123, "baz"].sorted()}`)
 # "expected vector value for argument 1, received map"
 # "expected vector value for argument 1, received reference"
 #
-# "attempted < operation with types `number` and `string`"
+# "attempted < operation with types number and string"

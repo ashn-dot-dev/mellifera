@@ -34,16 +34,16 @@ println($`NaN % +Inf is {NaN % +Inf}`);
 println($`NaN % -Inf is {NaN % -Inf}`);
 println($`1 % 0 is {1 % 0}`);
 ################################################################################
-# "attempted % operation with types `null` and `null`"
-# "attempted % operation with types `boolean` and `boolean`"
+# "attempted % operation with types null and null"
+# "attempted % operation with types boolean and boolean"
 # 2
-# "attempted % operation with types `string` and `string`"
-# "attempted % operation with types `vector` and `vector`"
-# "attempted % operation with types `map` and `map`"
-# "attempted % operation with types `set` and `set`"
-# "attempted % operation with types `reference` and `reference`"
-# "attempted % operation with types `function` and `function`"
-# "attempted % operation with types `function` and `function`"
+# "attempted % operation with types string and string"
+# "attempted % operation with types vector and vector"
+# "attempted % operation with types map and map"
+# "attempted % operation with types set and set"
+# "attempted % operation with types reference and reference"
+# "attempted % operation with types function and function"
+# "attempted % operation with types function and function"
 #
 # +7 % +3 is 1
 # +7 % -3 is 1

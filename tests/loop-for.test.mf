@@ -359,8 +359,8 @@ dumpln(s);
 #
 # "integer -3 is outside the indexable integer range"
 # "integer 4294967296 is outside the indexable integer range"
-# "cannot use a key-reference over type `number`"
-# "attempted key-value iteration over type `number`"
+# "cannot use a key-reference over type number"
+# "attempted key-value iteration over type number"
 #
 # x is "a"
 # x is "b"
@@ -369,13 +369,13 @@ dumpln(s);
 # [{"foo"}, {"bar"}, {"baz"}]
 # [{"foo", 1}, {"bar", 2}, {"baz", 3}]
 #
-# "attempted key-value iteration over type `vector`"
+# "attempted key-value iteration over type vector"
 #
 # k is "a", v is 123
 # k is "b", v is 456
 # k is "c", v is 789
 #
-# "cannot use a key-reference over type `map`"
+# "cannot use a key-reference over type map"
 #
 # {"a": {"foo"}, "b": {"bar"}, "c": {"baz"}}
 # {"a": {"foo", 1}, "b": {"bar", 2}, "c": {"baz", 3}}
@@ -384,8 +384,8 @@ dumpln(s);
 # x is "b"
 # x is "c"
 #
-# "cannot use a key-reference over type `set`"
-# "attempted key-value iteration over type `set`"
+# "cannot use a key-reference over type set"
+# "attempted key-value iteration over type set"
 #
 # 1
 # 2
@@ -403,8 +403,8 @@ dumpln(s);
 # 14
 # fizzbuzz
 #
-# "cannot use a key-reference over iterator `fizzbuzzer`"
-# "attempted key-value iteration over iterator `fizzbuzzer`"
+# "cannot use a key-reference over iterator of type fizzbuzzer"
+# "attempted key-value iteration over iterator of type fizzbuzzer"
 #
 # integer for-loop closures
 # 0

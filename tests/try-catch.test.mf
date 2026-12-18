@@ -14,7 +14,7 @@ try {
 }
 println($`set is {set}`);
 ################################################################################
-# error: attempted + operation with types `number` and `string`
+# error: attempted + operation with types number and string
 # error: oopsie
 # err is {"foo", "bar"}
 # set is {"foo"}

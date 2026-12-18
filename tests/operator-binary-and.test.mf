@@ -32,16 +32,16 @@ try { println($`bad and false is {bad and false}`); } catch err { println($`bad 
 try { println($`true and bad is {true and bad}`); } catch err { println($`true and bad produced {repr(err)}`); }
 try { println($`false and bad is {false and bad}`); } catch err { println($`false and bad produced {repr(err)}`); }
 ################################################################################
-# "attempted binary and operation with left-hand-side of type `null`"
+# "attempted binary and operation with left-hand-side of type null"
 # true
-# "attempted binary and operation with left-hand-side of type `number`"
-# "attempted binary and operation with left-hand-side of type `string`"
-# "attempted binary and operation with left-hand-side of type `vector`"
-# "attempted binary and operation with left-hand-side of type `map`"
-# "attempted binary and operation with left-hand-side of type `set`"
-# "attempted binary and operation with left-hand-side of type `reference`"
-# "attempted binary and operation with left-hand-side of type `function`"
-# "attempted binary and operation with left-hand-side of type `function`"
+# "attempted binary and operation with left-hand-side of type number"
+# "attempted binary and operation with left-hand-side of type string"
+# "attempted binary and operation with left-hand-side of type vector"
+# "attempted binary and operation with left-hand-side of type map"
+# "attempted binary and operation with left-hand-side of type set"
+# "attempted binary and operation with left-hand-side of type reference"
+# "attempted binary and operation with left-hand-side of type function"
+# "attempted binary and operation with left-hand-side of type function"
 #
 # false
 # false
@@ -51,7 +51,7 @@ try { println($`false and bad is {false and bad}`); } catch err { println($`fals
 # true and boom() produced "boom"
 # false and boom() is false
 #
-# bad and true produced "attempted binary and operation with left-hand-side of type `number`"
-# bad and false produced "attempted binary and operation with left-hand-side of type `number`"
-# true and bad produced "attempted binary and operation with right-hand-side of type `number`"
+# bad and true produced "attempted binary and operation with left-hand-side of type number"
+# bad and false produced "attempted binary and operation with left-hand-side of type number"
+# true and bad produced "attempted binary and operation with right-hand-side of type number"
 # false and bad is false
