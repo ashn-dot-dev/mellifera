@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"errors"
 	"fmt"
@@ -727,6 +728,7 @@ func main() {
 
 	var err error
 	ctx := mellifera.NewContext()
+	ctx.Stdin = bufio.NewReader(os.Stdin)
 	ctx.BaseEnvironment.Let("exit", BuiltinExit(ctx))
 	ctx.BaseEnvironment.Let("import", BuiltinImport(ctx))
 	ctx.BaseEnvironment.Let("input", BuiltinInput(ctx))
@@ -768,11 +770,12 @@ func main() {
 			os.Exit(1)
 		}
 	} else {
-		path, err = filepath.Abs(os.Args[0])
+		directory, err := os.Getwd()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
 			os.Exit(1)
 		}
+		path = filepath.Join(directory, "<command>")
 	}
 	modulePaths = append(modulePaths, path)
 
