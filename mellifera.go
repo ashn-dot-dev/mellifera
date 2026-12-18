@@ -6286,6 +6286,10 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		if err != nil {
 			return ControlFlow{}, err
 		}
+		if reference, ok := collection.(*Reference); ok {
+			// Auto-deref.
+			collection = reference.data
+		}
 		collection.CopyOnWrite()
 		markReferenced(collection)
 		defer unmarkReferenced(collection)
@@ -6296,6 +6300,10 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		collection, err = self.Collection.Eval(ctx, env)
 		if err != nil {
 			return ControlFlow{}, err
+		}
+		if reference, ok := collection.(*Reference); ok {
+			// Auto-deref.
+			collection = reference.data
 		}
 		// The collection can be safely unmarked after iteration, as collection
 		// is local to this Eval() call, cannot be directly copied, and every
