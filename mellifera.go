@@ -5939,9 +5939,15 @@ func (self *AstExpressionFunctionCall) Eval(ctx *Context, env *Environment) (Val
 			}
 		}
 		if function == nil {
+			if storeReference, ok := store.(*Reference); ok {
+				return nil, NewError(
+					self.Location,
+					ctx.NewStringf("invalid method access on reference to type %s with name %v", quote(storeReference.data.Typename()), accessDot.Field.Name),
+				)
+			}
 			return nil, NewError(
 				self.Location,
-				ctx.NewStringf("invalid method access with name %v", accessDot.Field.Name),
+				ctx.NewStringf("invalid method access on type %s with name %v", quote(store.Typename()), accessDot.Field.Name),
 			)
 		}
 
