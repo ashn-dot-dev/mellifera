@@ -30,7 +30,7 @@ dumpln( Map{} ); # empty map requires Map to disambiguate from the empty set
 dumpln( {"foo": 123, "bar": 456, "baz": ["abc", 789]} );
 dumpln( {.foo = 123, .bar = 456, .baz = ["abc", 789]} ); # alternate syntax
 
-# set: collection unique elements
+# set: collection of unique elements
 dumpln( Set{} ); # empty set requires Set to disambiguate from the empty map
 dumpln( {"foo", "bar", "baz", ["abc", 789]} );
 
