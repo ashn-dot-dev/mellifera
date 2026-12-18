@@ -28,37 +28,37 @@ func BuiltinExit(ctx *mellifera.Context) mellifera.Value {
 	})
 }
 
+// Stack of module paths used for the module::* values and for import() lookup.
+var modulePaths []string
+
+func modulePathIntoValue(ctx *mellifera.Context, path string) mellifera.Value {
+	return ctx.NewMapOrPanic([]mellifera.MapPair{
+		{ctx.NewString("path"), ctx.NewString(path)},
+		{ctx.NewString("file"), ctx.NewString(filepath.Base(path))},
+		{ctx.NewString("directory"), ctx.NewString(filepath.Dir(path))},
+	}).Freeze()
+}
+
 func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 	return ctx.NewBuiltin("import", []mellifera.Type{
 		mellifera.TVal(mellifera.STRING),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
 		target := arguments[0].(*mellifera.String)
 
-		module, err := ctx.BaseEnvironment.Get("module")
-		if err != nil {
-			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
-		}
-		moduleMap, ok := module.(*mellifera.Map)
-		if !ok {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("expected map module value, received %v", module.Typename()))
-		}
-		_, modulePathOk := moduleMap.Lookup(ctx.NewString("path"))
-		_, moduleFileOk := moduleMap.Lookup(ctx.NewString("file"))
-		moduleDirectory, moduleDirectoryOk := moduleMap.Lookup(ctx.NewString("directory"))
-		if !modulePathOk || !moduleFileOk || !moduleDirectoryOk {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("expected module map to contain `path`, `file` and `directory` values, received %v", module))
-		}
-		moduleDirectoryString, ok := moduleDirectory.(*mellifera.String)
-		if !ok {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("expected string module directory value, received %v", moduleDirectory))
-		}
+		modulePathsCount := len(modulePaths)
+		defer func() {
+			if r := recover(); r != nil {
+				modulePaths = modulePaths[:modulePathsCount]
+				panic(r)
+			}
+		}()
 
 		var result mellifera.Value = nil
 		paths := []string{}
 		if filepath.IsAbs(target.Data()) {
 			paths = append(paths, target.Data()) // direct path
 		} else {
-			paths = append(paths, filepath.Join(moduleDirectoryString.Data(), target.Data())) // current module directory
+			paths = append(paths, filepath.Join(filepath.Dir(modulePaths[len(modulePaths)-1]), target.Data())) // current module directory
 			if search, ok := os.LookupEnv("MELLIFERA_SEARCH_PATH"); ok {
 				for _, p := range strings.Split(search, ":") {
 					paths = append(paths, filepath.Join(p, target.Data()))
@@ -114,12 +114,10 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 			}
 
 			env := mellifera.NewEnvironment(ctx.BaseEnvironment)
-			env.Let("module", ctx.NewMapOrPanic([]mellifera.MapPair{
-				{ctx.NewString("path"), ctx.NewString(absolute)},
-				{ctx.NewString("file"), ctx.NewString(filepath.Base(absolute))},
-				{ctx.NewString("directory"), ctx.NewString(filepath.Dir(absolute))},
-			}).Freeze())
+			env.Let("module", modulePathIntoValue(ctx, absolute))
+			modulePaths = append(modulePaths, absolute)
 			result, err = program.Eval(ctx, env)
+			modulePaths = modulePaths[:len(modulePaths)-1]
 			if err != nil {
 				if e, ok := err.(mellifera.Error); ok {
 					return nil, e
@@ -570,6 +568,7 @@ func evalSource(ctx *mellifera.Context, source string, location *mellifera.Sourc
 		return nil, err
 	}
 	env := mellifera.NewEnvironment(ctx.BaseEnvironment)
+	env.Let("module", modulePathIntoValue(ctx, modulePaths[len(modulePaths)-1]))
 	return program.Eval(ctx, env)
 }
 
@@ -775,15 +774,7 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	module := ctx.NewMapOrPanic([]mellifera.MapPair{
-		{ctx.NewString("path"), ctx.NewString(path)},
-		{ctx.NewString("file"), ctx.NewString(filepath.Base(path))},
-		{ctx.NewString("directory"), ctx.NewString(filepath.Dir(path))},
-	}).Freeze()
-	if err = ctx.BaseEnvironment.Set("module", module); err != nil {
-		fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
-		os.Exit(1)
-	}
+	modulePaths = append(modulePaths, path)
 
 	if dumpTokens && dumpAst {
 		fmt.Fprintf(os.Stderr, "error: requested token dump and AST dump which are mutually exclusive\n")
