@@ -1042,7 +1042,7 @@ func (ctx *Context) NewExternalOrPanic(data any) *External {
 
 // Create a new opaque external value with the provided metamap.
 //
-// Produces an error the provided data is not a pointer, or if meta is not a
+// Produces an error if the provided data is not a pointer, or if meta is not a
 // metamap.
 func (ctx *Context) NewExternalWithType(meta *Map, data any) (*External, error) {
 	if meta.name == nil {
@@ -8532,8 +8532,8 @@ func Call(ctx *Context, location *SourceLocation, callable Value, arguments []Va
 
 // Invoke a callable function, either a *Function or *Builtin value, with the
 // requirement that every argument passed in the arguments slice MUST be a
-// freshly copied or moved value. All arguments will automatically have their
-// uses unmarked after control returns from the function invocation.
+// freshly copied or moved value. Arguments will automatically have their uses
+// unmarked when control returns successfully from the function invocation.
 func call(ctx *Context, location *SourceLocation, callable Value, arguments []Value) (Value, error) {
 	ctx.callDepth += 1
 	defer func() { ctx.callDepth -= 1 }()
@@ -8970,7 +8970,7 @@ func BuiltinNumberInit(ctx *Context) Value {
 					if errors.Is(err, strconv.ErrRange) {
 						// From https://pkg.go.dev/strconv#ParseFloat:
 						//
-						// > f s is syntactically well-formed but is more than
+						// > If s is syntactically well-formed but is more than
 						// > 1/2 ULP away from the largest floating point
 						// > number of the given size, ParseFloat returns f =
 						// > ±Inf, err.Err = ErrRange.
