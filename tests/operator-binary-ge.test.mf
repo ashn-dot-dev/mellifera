@@ -23,6 +23,16 @@ try { dumpln( f               >= f               ); } catch err { dumpln(err); }
 try { dumpln( f               >= g               ); } catch err { dumpln(err); }
 try { dumpln( println         >= println         ); } catch err { dumpln(err); }
 try { dumpln( println         >= dumpln          ); } catch err { dumpln(err); }
+
+print("\n");
+
+# NaNs compare equal, but are neither less than nor greater than, any other
+# number.
+println($`NaN >= NaN is {NaN >= NaN}`);
+println($`NaN >= +123 is {NaN >= +123}`);
+println($`NaN >= -123 is {NaN >= -123}`);
+println($`NaN >= +Inf is {NaN >= +Inf}`);
+println($`NaN >= -Inf is {NaN >= -Inf}`);
 ################################################################################
 # "attempted >= operation with types null and null"
 # "attempted >= operation with types boolean and boolean"
@@ -45,3 +55,9 @@ try { dumpln( println         >= dumpln          ); } catch err { dumpln(err); }
 # "attempted >= operation with types function and function"
 # "attempted >= operation with types function and function"
 # "attempted >= operation with types function and function"
+#
+# NaN >= NaN is true
+# NaN >= +123 is false
+# NaN >= -123 is false
+# NaN >= +Inf is false
+# NaN >= -Inf is false

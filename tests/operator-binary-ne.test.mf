@@ -26,8 +26,8 @@ try { dumpln( println         != dumpln          ); } catch err { dumpln(err); }
 
 print("\n");
 
-# NaN compare equal with the == operator in order to allow structural equality,
-# and will conversely compare not equal with the != operator.
+# NaNs compare equal with the == operator in order to allow structural
+# equality, and will conversely compare not equal with the != operator.
 println($`NaN != NaN is {NaN != NaN}`);
 println($`[NaN] != [NaN] is {[NaN] != [NaN]}`);
 println($`{{"foo": NaN}} != {{"foo": NaN}} is { {"foo": NaN} != {"foo": NaN} }`);
