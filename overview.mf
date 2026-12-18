@@ -838,11 +838,13 @@ println($`vec2.init is {vec2.init}`); # vec2.init is vec2::init@[overview.mf, li
 
 # However, there is one major difference between the :: operator and the .
 # operator: when invoking a function call on a function accessed using the .
-# operator, a reference to the value on the left hand side of the . operator is
-# implicitly passed to the invoked function if the function was defined to take
-# a self parameter by reference with the function.&() syntax.
+# operator, the value on the left hand side of the . operator is implicitly
+# passed as the first argument to the invoked function. The left hand side is
+# passed by value if the function was defined with the function() syntax, and
+# the left hand side is passed by reference if the function was defined with
+# the function.&() syntax.
 try {
-    vec2.init(3, 4); # arguments passed to the init function are vec2.&, 3, and 4
+    println($`vec2.init(3, 4) is {vec2.init(3, 4)}`); # arguments passed to the init function are vec2.&, 3, and 4
 }
 catch err {
     println($`encountered the error {repr(err)}`); # encountered the error "invalid function argument count (expected 2, received 3)"

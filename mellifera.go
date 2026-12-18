@@ -5923,30 +5923,15 @@ func (self *AstExpressionFunctionCall) Eval(ctx *Context, env *Environment) (Val
 		if err != nil {
 			return nil, err
 		}
-		storeIsSelfReference := false
 
-		// When making a function call using dot access syntax, perform
-		// function lookup using the value's metamap *before* looking at the
-		// fields of the value itself. This is done so that expressions such
-		// as:
-		//
-		//   somemap.foo()
-		//
-		// will find the metafunction `foo` rather than some key "foo" in
-		// the map, which is almost certainly *not* the desired behavior.
+		storeIsSelfReference := false
 		if meta := store.Meta(ctx); meta != nil {
-			// Value meta lookup.
+			// Attempt value meta lookup.
 			function, _ = meta.Lookup(accessDot.Field.Name)
 		}
 		if function == nil {
-			// Map field lookup.
-			if storeMap, ok := store.(*Map); ok {
-				function, _ = storeMap.Lookup(accessDot.Field.Name)
-			}
-		}
-		if function == nil {
-			// Implicit value dereference meta lookup.
 			if storeReference, ok := store.(*Reference); ok {
+				// Attempt implicit value dereference meta lookup.
 				if meta := storeReference.data.Meta(ctx); meta != nil {
 					storeIsSelfReference = true
 					function, _ = meta.Lookup(accessDot.Field.Name)
