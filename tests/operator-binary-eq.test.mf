@@ -26,7 +26,8 @@ try { dumpln( println         == dumpln          ); } catch err { dumpln(err); }
 
 print("\n");
 
-# NaN compare equal with the == operator in order to allow structural equality.
+# NaNs compare equal with the == operator in order to allow structural
+# equality.
 println($`NaN == NaN is {NaN == NaN}`);
 println($`[NaN] == [NaN] is {[NaN] == [NaN]}`);
 println($`{{"foo": NaN}} == {{"foo": NaN}} is { {"foo": NaN} == {"foo": NaN} }`);
@@ -119,6 +120,6 @@ println($`fx == fy is {fx == fy}`);
 # y is {"bar", "foo"}
 # x == y is true
 #
-# fx is function@[operator-binary-eq.test.mf, line 71]
-# fy is function@[operator-binary-eq.test.mf, line 71]
+# fx is function@[operator-binary-eq.test.mf, line 72]
+# fy is function@[operator-binary-eq.test.mf, line 72]
 # fx == fy is false

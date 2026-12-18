@@ -5108,7 +5108,7 @@ func (self *AstExpressionLe) Eval(ctx *Context, env *Environment) (Value, error)
 
 	if lhsNumber, lhsIsNumber := lhs.(*Number); lhsIsNumber {
 		if rhsNumber, rhsIsNumber := rhs.(*Number); rhsIsNumber {
-			return ctx.NewBoolean(lhsNumber.data <= rhsNumber.data), nil
+			return ctx.NewBoolean(lhsNumber.data <= rhsNumber.data || (math.IsNaN(lhsNumber.data) && math.IsNaN(rhsNumber.data))), nil
 		}
 	}
 
@@ -5156,7 +5156,7 @@ func (self *AstExpressionGe) Eval(ctx *Context, env *Environment) (Value, error)
 
 	if lhsNumber, lhsIsNumber := lhs.(*Number); lhsIsNumber {
 		if rhsNumber, rhsIsNumber := rhs.(*Number); rhsIsNumber {
-			return ctx.NewBoolean(lhsNumber.data >= rhsNumber.data), nil
+			return ctx.NewBoolean(lhsNumber.data >= rhsNumber.data || (math.IsNaN(lhsNumber.data) && math.IsNaN(rhsNumber.data))), nil
 		}
 	}
 
