@@ -139,7 +139,7 @@ func BuiltinJsFromMellifera(ctx *mellifera.Context) *mellifera.Builtin {
 		if err != nil {
 			return nil, err
 		}
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), jsValue), nil
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &jsValue), nil
 	})
 }
 
@@ -147,11 +147,11 @@ func BuiltinJsIntoMellifera(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::into_mellifera", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
-		return JsValueIntoMelliferaValue(ctx, jsValue)
+		return JsValueIntoMelliferaValue(ctx, *jsValue)
 	})
 }
 
@@ -159,7 +159,7 @@ func BuiltinJsIsUndefined(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_undefined", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -171,7 +171,7 @@ func BuiltinJsIsNull(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_null", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -183,7 +183,7 @@ func BuiltinJsIsBoolean(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_boolean", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -195,7 +195,7 @@ func BuiltinJsIsNumber(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_number", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -207,7 +207,7 @@ func BuiltinJsIsString(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_string", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -219,7 +219,7 @@ func BuiltinJsIsSymbol(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_symbol", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -231,11 +231,11 @@ func BuiltinJsIsArray(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_array", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
-		return ctx.NewBoolean(js.Global().Get("Array").Call("isArray", jsValue).Bool()), nil
+		return ctx.NewBoolean(js.Global().Get("Array").Call("isArray", *jsValue).Bool()), nil
 	})
 }
 
@@ -243,7 +243,7 @@ func BuiltinJsIsObject(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_object", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -255,7 +255,7 @@ func BuiltinJsIsFunction(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::is_function", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -272,7 +272,7 @@ func BuiltinJsValueGet(ctx *mellifera.Context) *mellifera.Builtin {
 		delf := self.Data().(*mellifera.External)
 		property := arguments[1].(*mellifera.String)
 
-		delfJsValue, ok := delf.Data().(js.Value)
+		delfJsValue, ok := delf.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", delf))
 		}
@@ -282,7 +282,7 @@ func BuiltinJsValueGet(ctx *mellifera.Context) *mellifera.Builtin {
 		}
 
 		lookup := delfJsValue.Get(property.Data())
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), lookup), nil
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &lookup), nil
 	})
 }
 
@@ -297,7 +297,7 @@ func BuiltinJsValueSet(ctx *mellifera.Context) *mellifera.Builtin {
 		property := arguments[1].(*mellifera.String)
 		value := arguments[2].(*mellifera.External)
 
-		delfJsValue, ok := delf.Data().(js.Value)
+		delfJsValue, ok := delf.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", delf))
 		}
@@ -306,12 +306,12 @@ func BuiltinJsValueSet(ctx *mellifera.Context) *mellifera.Builtin {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript object", delf))
 		}
 
-		valueJsValue, ok := value.Data().(js.Value)
+		valueJsValue, ok := value.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", value))
 		}
 
-		delfJsValue.Set(property.Data(), valueJsValue)
+		delfJsValue.Set(property.Data(), *valueJsValue)
 		return ctx.NewNull(), nil
 	})
 }
@@ -325,7 +325,7 @@ func BuiltinJsValueDelete(ctx *mellifera.Context) *mellifera.Builtin {
 		delf := self.Data().(*mellifera.External)
 		property := arguments[1].(*mellifera.String)
 
-		delfJsValue, ok := delf.Data().(js.Value)
+		delfJsValue, ok := delf.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", delf))
 		}
@@ -348,7 +348,7 @@ func BuiltinJsValueGetIndex(ctx *mellifera.Context) *mellifera.Builtin {
 		delf := self.Data().(*mellifera.External)
 		index := arguments[1].(*mellifera.Number)
 
-		delfJsValue, ok := delf.Data().(js.Value)
+		delfJsValue, ok := delf.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", delf))
 		}
@@ -363,7 +363,7 @@ func BuiltinJsValueGetIndex(ctx *mellifera.Context) *mellifera.Builtin {
 		}
 
 		lookup := delfJsValue.Index(indexInt)
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), lookup), nil
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &lookup), nil
 	})
 }
 
@@ -378,12 +378,12 @@ func BuiltinJsValueSetIndex(ctx *mellifera.Context) *mellifera.Builtin {
 		index := arguments[1].(*mellifera.Number)
 		value := arguments[2].(*mellifera.External)
 
-		delfJsValue, ok := delf.Data().(js.Value)
+		delfJsValue, ok := delf.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", delf))
 		}
 
-		valueJsValue, ok := value.Data().(js.Value)
+		valueJsValue, ok := value.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", value))
 		}
@@ -397,7 +397,7 @@ func BuiltinJsValueSetIndex(ctx *mellifera.Context) *mellifera.Builtin {
 			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
 		}
 
-		delfJsValue.SetIndex(indexInt, valueJsValue)
+		delfJsValue.SetIndex(indexInt, *valueJsValue)
 		return ctx.NewNull(), nil
 	})
 }
@@ -413,7 +413,7 @@ func BuiltinJsValueCall(ctx *mellifera.Context) *mellifera.Builtin {
 		method := arguments[1].(*mellifera.String)
 		args := arguments[2].(*mellifera.Vector)
 
-		delfJsValue, ok := delf.Data().(js.Value)
+		delfJsValue, ok := delf.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", delf))
 		}
@@ -424,7 +424,7 @@ func BuiltinJsValueCall(ctx *mellifera.Context) *mellifera.Builtin {
 
 		methodJsValue := delfJsValue.Get(method.Data())
 		if methodJsValue.Type() != js.TypeFunction {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v does not have method %s (found %v)", delf, method.Data(), ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), methodJsValue)))
+			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v does not have method %s (found %v)", delf, method.Data(), ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &methodJsValue)))
 		}
 
 		argsSlice := []any{}
@@ -433,15 +433,15 @@ func BuiltinJsValueCall(ctx *mellifera.Context) *mellifera.Builtin {
 			if !ok {
 				return nil, mellifera.NewError(nil, ctx.NewStringf("argument %v with value %v is not an external JavaScript value", i, arg))
 			}
-			argJsValue, ok := argExternal.Data().(js.Value)
+			argJsValue, ok := argExternal.Data().(*js.Value)
 			if !ok {
 				return nil, mellifera.NewError(nil, ctx.NewStringf("argument %v with value %v is not an external JavaScript value", i, arg))
 			}
-			argsSlice = append(argsSlice, argJsValue)
+			argsSlice = append(argsSlice, *argJsValue)
 		}
 
 		result := delfJsValue.Call(method.Data(), argsSlice...)
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), result), nil
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &result), nil
 	})
 }
 
@@ -453,7 +453,7 @@ func BuiltinJsCall(ctx *mellifera.Context) *mellifera.Builtin {
 		function := arguments[0].(*mellifera.External)
 		args := arguments[1].(*mellifera.Vector)
 
-		functionJsValue, ok := function.Data().(js.Value)
+		functionJsValue, ok := function.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", function))
 		}
@@ -468,15 +468,15 @@ func BuiltinJsCall(ctx *mellifera.Context) *mellifera.Builtin {
 			if !ok {
 				return nil, mellifera.NewError(nil, ctx.NewStringf("argument %v with value %v is not an external JavaScript value", i, arg))
 			}
-			argJsValue, ok := argExternal.Data().(js.Value)
+			argJsValue, ok := argExternal.Data().(*js.Value)
 			if !ok {
 				return nil, mellifera.NewError(nil, ctx.NewStringf("argument %v with value %v is not an external JavaScript value", i, arg))
 			}
-			argsSlice = append(argsSlice, argJsValue)
+			argsSlice = append(argsSlice, *argJsValue)
 		}
 
 		result := functionJsValue.Invoke(argsSlice...)
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), result), nil
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &result), nil
 	})
 }
 
@@ -488,7 +488,7 @@ func BuiltinJsCallNew(ctx *mellifera.Context) *mellifera.Builtin {
 		function := arguments[0].(*mellifera.External)
 		args := arguments[1].(*mellifera.Vector)
 
-		functionJsValue, ok := function.Data().(js.Value)
+		functionJsValue, ok := function.Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("external value %v is not a JavaScript value", function))
 		}
@@ -503,21 +503,22 @@ func BuiltinJsCallNew(ctx *mellifera.Context) *mellifera.Builtin {
 			if !ok {
 				return nil, mellifera.NewError(nil, ctx.NewStringf("argument %v with value %v is not an external JavaScript value", i, arg))
 			}
-			argJsValue, ok := argExternal.Data().(js.Value)
+			argJsValue, ok := argExternal.Data().(*js.Value)
 			if !ok {
 				return nil, mellifera.NewError(nil, ctx.NewStringf("argument %v with value %v is not an external JavaScript value", i, arg))
 			}
-			argsSlice = append(argsSlice, argJsValue)
+			argsSlice = append(argsSlice, *argJsValue)
 		}
 
 		result := functionJsValue.New(argsSlice...)
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), result), nil
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &result), nil
 	})
 }
 
 func BuiltinJsGlobal(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::global", []mellifera.Type{}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		return ctx.NewExternalWithType(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), js.Global()), nil
+		global := js.Global()
+		return ctx.NewExternalWithTypeOrPanic(ctx.BaseEnvironment.GetOrPanic("@js::value").(*mellifera.Map), &global), nil
 	})
 }
 
@@ -525,7 +526,7 @@ func BuiltinJsTypeof(ctx *mellifera.Context) *mellifera.Builtin {
 	return ctx.NewBuiltin("js::typeof", []mellifera.Type{
 		mellifera.TVal(mellifera.EXTERNAL),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
-		jsValue, ok := arguments[0].(*mellifera.External).Data().(js.Value)
+		jsValue, ok := arguments[0].(*mellifera.External).Data().(*js.Value)
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("invalid JavaScript value %v", arguments[0]))
 		}
@@ -676,26 +677,30 @@ func BuiltinFsAppend(ctx *mellifera.Context) mellifera.Value {
 	})
 }
 
+// Stack of module paths used for the module::* values and for import() lookup.
+var modulePaths []string
+
+func modulePathIntoValue(ctx *mellifera.Context, p string) mellifera.Value {
+	return ctx.NewMapOrPanic([]mellifera.MapPair{
+		{ctx.NewString("path"), ctx.NewString(p)},
+		{ctx.NewString("file"), ctx.NewString(path.Base(p))},
+		{ctx.NewString("directory"), ctx.NewString(path.Dir(p))},
+	}).Freeze()
+}
+
 func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 	return ctx.NewBuiltin("import", []mellifera.Type{
 		mellifera.TVal(mellifera.STRING),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
 		target := arguments[0].(*mellifera.String)
 
-		module, err := ctx.BaseEnvironment.Get("module")
-		if err != nil {
-			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
-		}
-		moduleMap, ok := module.(*mellifera.Map)
-		if !ok {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("expected map module value, received %v", module.Typename()))
-		}
-		_, modulePathOk := moduleMap.Lookup(ctx.NewString("path"))
-		_, moduleFileOk := moduleMap.Lookup(ctx.NewString("file"))
-		moduleDirectory, moduleDirectoryOk := moduleMap.Lookup(ctx.NewString("directory"))
-		if !modulePathOk || !moduleFileOk || !moduleDirectoryOk {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("expected module map to contain `path`, `file` and `directory` values, received %v", module))
-		}
+		modulePathsCount := len(modulePaths)
+		defer func() {
+			if r := recover(); r != nil {
+				modulePaths = modulePaths[:modulePathsCount]
+				panic(r)
+			}
+		}()
 
 		fs, err := ctx.BaseEnvironment.Get("@fs")
 		if err != nil {
@@ -710,8 +715,8 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 		paths := []string{
 			target.Data(), // direct path
 		}
-		if moduleDirectoryString, ok := moduleDirectory.(*mellifera.String); ok {
-			paths = append(paths, moduleDirectoryString.Data()+"/"+target.Data()) // path within current module directory
+		if len(modulePaths) != 0 {
+			paths = append(paths, path.Dir(modulePaths[len(modulePaths)-1])+"/"+target.Data()) // path within current module directory
 		}
 		for _, p := range paths {
 			// Strip the trailing slash off of directories.
@@ -763,12 +768,10 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 			}
 
 			env := mellifera.NewEnvironment(ctx.BaseEnvironment)
-			env.Let("module", ctx.NewMapOrPanic([]mellifera.MapPair{
-				{ctx.NewString("path"), ctx.NewString(p)},
-				{ctx.NewString("file"), ctx.NewString(path.Base(p))},
-				{ctx.NewString("directory"), ctx.NewString(path.Dir(p))},
-			}).Freeze())
+			env.Let("module", modulePathIntoValue(ctx, p))
+			modulePaths = append(modulePaths, p)
 			result, err = program.Eval(ctx, env)
+			modulePaths = modulePaths[:len(modulePaths)-1]
 			if err != nil {
 				if e, ok := err.(mellifera.Error); ok {
 					return nil, e
@@ -909,6 +912,11 @@ func main() {
 				}
 				env = mellifera.NewEnvironment(ctx.BaseEnvironment)
 			}
+			env.Let("module", ctx.NewMapOrPanic([]mellifera.MapPair{
+				{ctx.NewString("path"), ctx.NewNull()},
+				{ctx.NewString("file"), ctx.NewNull()},
+				{ctx.NewString("directory"), ctx.NewNull()},
+			}).Freeze())
 
 			debugf("[mellifera.eval] stdout=%+v, stderr=%+v, fs=%v\n", ctx.Stdout, ctx.Stderr, ctx.BaseEnvironment.GetOrPanic("@fs"))
 			defer func() {

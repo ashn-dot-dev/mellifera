@@ -675,11 +675,6 @@ func NewContext() *Context {
 		{ctx.NewString("sum"), BuiltinMathSum(ctx)},
 		{ctx.NewString("product"), BuiltinMathProduct(ctx)},
 	}).Freeze())
-	ctx.BaseEnvironment.Let("module", ctx.NewMapOrPanic([]MapPair{
-		{ctx.NewString("path"), ctx.NewNull()},
-		{ctx.NewString("file"), ctx.NewNull()},
-		{ctx.NewString("directory"), ctx.NewNull()},
-	}).Freeze())
 	ctx.BaseEnvironment.Let("random", ctx.NewMapOrPanic([]MapPair{
 		{ctx.NewString("seed"), BuiltinRandomSeed(ctx)},
 		{ctx.NewString("integer"), BuiltinRandomInteger(ctx)},
@@ -880,9 +875,9 @@ func (ctx *Context) NewMapOrPanic(elements []MapPair) *Map {
 // Produces an error if elements contains a key or value that cannot be stored
 // in a map, or if meta is not a metamap.
 //
-// Key-value pairs passed to [Context.NewMapWithType] must contain un-owned keys
-// and values, and ownership of the underlying elements slice is transferred
-// into [Context.NewMapWithType].
+// Key-value pairs passed to [Context.NewMapWithType] must contain un-owned
+// keys and values, and ownership of the underlying elements slice is
+// transferred into [Context.NewMapWithType].
 func (ctx *Context) NewMapWithType(meta *Map, elements []MapPair) (*Map, error) {
 	if meta.name == nil {
 		return nil, errors.New("meta argument is not a metamap")
@@ -1024,17 +1019,54 @@ func (ctx *Context) NewBuiltinWithSelfByReference(name string, types []Type, imp
 }
 
 // Create a new opaque external value.
-func (ctx *Context) NewExternal(data any) *External {
-	return &External{data, nil}
+//
+// Produces an error if the provided data is not a pointer.
+func (ctx *Context) NewExternal(data any) (*External, error) {
+	if reflect.ValueOf(data).Kind() != reflect.Pointer {
+		return nil, fmt.Errorf("invalid external data (expected pointer, received %T)", data)
+	}
+
+	return &External{data, nil}, nil
+}
+
+// Create a new opaque external value.
+//
+// Panics if the provided data is not a pointer.
+func (ctx *Context) NewExternalOrPanic(data any) *External {
+	result, err := ctx.NewExternal(data)
+	if err != nil {
+		panic(err.Error())
+	}
+	return result
 }
 
 // Create a new opaque external value with the provided metamap.
-func (ctx *Context) NewExternalWithType(meta *Map, data any) *External {
+//
+// Produces an error the provided data is not a pointer, or if meta is not a
+// metamap.
+func (ctx *Context) NewExternalWithType(meta *Map, data any) (*External, error) {
 	if meta.name == nil {
-		panic("meta argument is not a metamap")
+		return nil, errors.New("meta argument is not a metamap")
 	}
 
-	return &External{data, meta}
+	result, err := ctx.NewExternal(data)
+	if err != nil {
+		return nil, err
+	}
+	result.meta = meta
+
+	return result, nil
+}
+
+// Create a new opaque external value with the provided metamap.
+//
+// Panics if the provided data is not a pointer, or if meta is not a metamap.
+func (ctx *Context) NewExternalWithTypeOrPanic(meta *Map, data any) *External {
+	result, err := ctx.NewExternalWithType(meta, data)
+	if err != nil {
+		panic(err.Error())
+	}
+	return result
 }
 
 // Create a new value from the provided Mellifera source code, executed within
@@ -2805,7 +2837,7 @@ func (self *External) IsImmutable() bool {
 }
 
 func (self *External) Hash() uint64 {
-	return fnv1a(self.String())
+	return fmix64(uint64(reflect.ValueOf(self.data).Pointer()))
 }
 
 func (self *External) Equal(other Value) bool {
