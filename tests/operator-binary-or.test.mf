@@ -32,16 +32,16 @@ try { println($`bad or false is {bad or false}`); } catch err { println($`bad or
 try { println($`true or bad is {true or bad}`); } catch err { println($`true or bad produced {repr(err)}`); }
 try { println($`false or bad is {false or bad}`); } catch err { println($`false or bad produced {repr(err)}`); }
 ################################################################################
-# "attempted binary or operation with left-hand-side of type `null`"
+# "attempted binary or operation with left-hand-side of type null"
 # true
-# "attempted binary or operation with left-hand-side of type `number`"
-# "attempted binary or operation with left-hand-side of type `string`"
-# "attempted binary or operation with left-hand-side of type `vector`"
-# "attempted binary or operation with left-hand-side of type `map`"
-# "attempted binary or operation with left-hand-side of type `set`"
-# "attempted binary or operation with left-hand-side of type `reference`"
-# "attempted binary or operation with left-hand-side of type `function`"
-# "attempted binary or operation with left-hand-side of type `function`"
+# "attempted binary or operation with left-hand-side of type number"
+# "attempted binary or operation with left-hand-side of type string"
+# "attempted binary or operation with left-hand-side of type vector"
+# "attempted binary or operation with left-hand-side of type map"
+# "attempted binary or operation with left-hand-side of type set"
+# "attempted binary or operation with left-hand-side of type reference"
+# "attempted binary or operation with left-hand-side of type function"
+# "attempted binary or operation with left-hand-side of type function"
 #
 # false
 # true
@@ -51,7 +51,7 @@ try { println($`false or bad is {false or bad}`); } catch err { println($`false 
 # true or boom() is true
 # false or boom() produced "boom"
 #
-# bad or true produced "attempted binary or operation with left-hand-side of type `number`"
-# bad or false produced "attempted binary or operation with left-hand-side of type `number`"
+# bad or true produced "attempted binary or operation with left-hand-side of type number"
+# bad or false produced "attempted binary or operation with left-hand-side of type number"
 # true or bad is true
-# false or bad produced "attempted binary or operation with right-hand-side of type `number`"
+# false or bad produced "attempted binary or operation with right-hand-side of type number"

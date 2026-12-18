@@ -48,16 +48,16 @@ println($`after c[1].push("bar") a is {a}`);
 println($`after c[1].push("bar") b is {b}`);
 println($`after c[1].push("bar") c is {c}`);
 ################################################################################
-# "attempted + operation with types `null` and `null`"
-# "attempted + operation with types `boolean` and `boolean`"
+# "attempted + operation with types null and null"
+# "attempted + operation with types boolean and boolean"
 # 579
 # "foobar"
 # ["foo", "bar"]
-# "attempted + operation with types `map` and `map`"
-# "attempted + operation with types `set` and `set`"
-# "attempted + operation with types `reference` and `reference`"
-# "attempted + operation with types `function` and `function`"
-# "attempted + operation with types `function` and `function`"
+# "attempted + operation with types map and map"
+# "attempted + operation with types set and set"
+# "attempted + operation with types reference and reference"
+# "attempted + operation with types function and function"
+# "attempted + operation with types function and function"
 #
 # a is [[123, 456, 789]]
 # b is [["abc", "def", "hij"]]

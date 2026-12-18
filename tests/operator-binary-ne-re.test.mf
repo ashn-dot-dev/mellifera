@@ -10,6 +10,6 @@ try { r"foo" !~ r"bar"; } catch err { dumpln(err); }
 # "foobar" !~ r`foo` is false
 # "foobar" !~ r`^foo` is false
 # "foobar" !~ r`^foo$` is true
-# "attempted !~ operation with types `string` and `string`"
-# "attempted !~ operation with types `number` and `regexp`"
-# "attempted !~ operation with types `regexp` and `regexp`"
+# "attempted !~ operation with types string and string"
+# "attempted !~ operation with types number and regexp"
+# "attempted !~ operation with types regexp and regexp"

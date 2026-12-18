@@ -9,13 +9,13 @@ try { function(ref){ dumpln(ref.*); }(123.&); } catch err { dumpln(err); }
 try { dumpln( function(){}.*     ); } catch err { dumpln(err); }
 try { dumpln( println.*          ); } catch err { dumpln(err); }
 ################################################################################
-# "attempted dereference of non-reference type `null`"
-# "attempted dereference of non-reference type `boolean`"
-# "attempted dereference of non-reference type `number`"
-# "attempted dereference of non-reference type `string`"
-# "attempted dereference of non-reference type `vector`"
-# "attempted dereference of non-reference type `map`"
-# "attempted dereference of non-reference type `set`"
+# "attempted dereference of non-reference type null"
+# "attempted dereference of non-reference type boolean"
+# "attempted dereference of non-reference type number"
+# "attempted dereference of non-reference type string"
+# "attempted dereference of non-reference type vector"
+# "attempted dereference of non-reference type map"
+# "attempted dereference of non-reference type set"
 # 123
-# "attempted dereference of non-reference type `function`"
-# "attempted dereference of non-reference type `function`"
+# "attempted dereference of non-reference type function"
+# "attempted dereference of non-reference type function"

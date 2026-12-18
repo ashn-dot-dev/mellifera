@@ -9,13 +9,13 @@ try { function(ref){ not ref; }(123.&); } catch err { dumpln(err); }
 try { dumpln( not function(){}       ); } catch err { dumpln(err); }
 try { dumpln( not println            ); } catch err { dumpln(err); }
 ################################################################################
-# "attempted unary not operation with type `null`"
+# "attempted unary not operation with type null"
 # false
-# "attempted unary not operation with type `number`"
-# "attempted unary not operation with type `string`"
-# "attempted unary not operation with type `vector`"
-# "attempted unary not operation with type `map`"
-# "attempted unary not operation with type `set`"
-# "attempted unary not operation with type `reference`"
-# "attempted unary not operation with type `function`"
-# "attempted unary not operation with type `function`"
+# "attempted unary not operation with type number"
+# "attempted unary not operation with type string"
+# "attempted unary not operation with type vector"
+# "attempted unary not operation with type map"
+# "attempted unary not operation with type set"
+# "attempted unary not operation with type reference"
+# "attempted unary not operation with type function"
+# "attempted unary not operation with type function"

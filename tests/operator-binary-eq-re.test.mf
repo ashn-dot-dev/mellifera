@@ -78,8 +78,8 @@ try { $0; } catch err { dumpln(err); }
 # outer scope $0 is "foobar"
 # outer scope $1 is "bar"
 #
-# "attempted =~ operation with types `string` and `string`"
-# "attempted =~ operation with types `number` and `regexp`"
-# "attempted =~ operation with types `regexp` and `regexp`"
+# "attempted =~ operation with types string and string"
+# "attempted =~ operation with types number and regexp"
+# "attempted =~ operation with types regexp and regexp"
 #
 # "regular expression did not match"

@@ -9,13 +9,13 @@ try { function(ref){ -ref; }(123.&); } catch err { dumpln(err); }
 try { dumpln( -function(){}       ); } catch err { dumpln(err); }
 try { dumpln( -println            ); } catch err { dumpln(err); }
 ################################################################################
-# "attempted unary - operation with type `null`"
-# "attempted unary - operation with type `boolean`"
+# "attempted unary - operation with type null"
+# "attempted unary - operation with type boolean"
 # -123
-# "attempted unary - operation with type `string`"
-# "attempted unary - operation with type `vector`"
-# "attempted unary - operation with type `map`"
-# "attempted unary - operation with type `set`"
-# "attempted unary - operation with type `reference`"
-# "attempted unary - operation with type `function`"
-# "attempted unary - operation with type `function`"
+# "attempted unary - operation with type string"
+# "attempted unary - operation with type vector"
+# "attempted unary - operation with type map"
+# "attempted unary - operation with type set"
+# "attempted unary - operation with type reference"
+# "attempted unary - operation with type function"
+# "attempted unary - operation with type function"

@@ -1280,7 +1280,7 @@ func (self *Number) Equal(other Value) bool {
 
 func (self *Number) CombEncode(e *CombEncoder) error {
 	if e.err == nil && (math.IsInf(self.data, 0) || math.IsNaN(self.data)) {
-		e.err = fmt.Errorf("invalid comb value %s", self.String())
+		e.err = fmt.Errorf("invalid comb value %v", self)
 		return e.err
 	}
 	return e.writeString(self.String())
@@ -1396,7 +1396,7 @@ func (self *Regexp) Equal(other Value) bool {
 
 func (self *Regexp) CombEncode(e *CombEncoder) error {
 	if e.err == nil {
-		e.err = fmt.Errorf("invalid comb value %s", self.String())
+		e.err = fmt.Errorf("invalid comb value %v", self)
 	}
 	return e.err
 }
@@ -2058,7 +2058,7 @@ func (self *Map) String() string {
 
 	s := make([]string, 0)
 	for key, value := range self.data.hmap.entries() {
-		s = append(s, fmt.Sprintf("%s: %s", key.String(), value.String()))
+		s = append(s, fmt.Sprintf("%v: %v", key, value))
 	}
 	return fmt.Sprintf("{%s}", strings.Join(s, ", "))
 }
@@ -2627,7 +2627,7 @@ func (self *Reference) Equal(other Value) bool {
 
 func (self *Reference) CombEncode(e *CombEncoder) error {
 	if e.err == nil {
-		e.err = fmt.Errorf("invalid comb value %s", self.String())
+		e.err = fmt.Errorf("invalid comb value %v", self)
 	}
 	return e.err
 }
@@ -2696,7 +2696,7 @@ func (self *Function) Equal(other Value) bool {
 
 func (self *Function) CombEncode(e *CombEncoder) error {
 	if e.err == nil {
-		e.err = fmt.Errorf("invalid comb value %s", self.String())
+		e.err = fmt.Errorf("invalid comb value %v", self)
 	}
 	return e.err
 }
@@ -2754,7 +2754,7 @@ func (self *Builtin) Equal(other Value) bool {
 
 func (self *Builtin) CombEncode(e *CombEncoder) error {
 	if e.err == nil {
-		e.err = fmt.Errorf("invalid comb value %s", self.String())
+		e.err = fmt.Errorf("invalid comb value %v", self)
 	}
 	return e.err
 }
@@ -2818,7 +2818,7 @@ func (self *External) Equal(other Value) bool {
 
 func (self *External) CombEncode(e *CombEncoder) error {
 	if e.err == nil {
-		e.err = fmt.Errorf("invalid comb value %s", self.String())
+		e.err = fmt.Errorf("invalid comb value %v", self)
 	}
 	return e.err
 }
@@ -4798,7 +4798,7 @@ func (self *AstExpressionPositive) Eval(ctx *Context, env *Environment) (Value, 
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted unary + operation with type %s", quote(value.Typename())),
+		ctx.NewStringf("attempted unary + operation with type %s", value.Typename()),
 	)
 }
 
@@ -4831,7 +4831,7 @@ func (self *AstExpressionNegative) Eval(ctx *Context, env *Environment) (Value, 
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted unary - operation with type %s", quote(value.Typename())),
+		ctx.NewStringf("attempted unary - operation with type %s", value.Typename()),
 	)
 }
 
@@ -4864,7 +4864,7 @@ func (self *AstExpressionNot) Eval(ctx *Context, env *Environment) (Value, error
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted unary not operation with type %s", quote(value.Typename())),
+		ctx.NewStringf("attempted unary not operation with type %s", value.Typename()),
 	)
 }
 
@@ -4897,7 +4897,7 @@ func (self *AstExpressionAnd) Eval(ctx *Context, env *Environment) (Value, error
 	if !lhsIsBoolean {
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("attempted binary and operation with left-hand-side of type %s", quote(lhs.Typename())),
+			ctx.NewStringf("attempted binary and operation with left-hand-side of type %s", lhs.Typename()),
 		)
 	}
 	if !lhsBoolean.data {
@@ -4913,7 +4913,7 @@ func (self *AstExpressionAnd) Eval(ctx *Context, env *Environment) (Value, error
 	if !rhsIsBoolean {
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("attempted binary and operation with right-hand-side of type %s", quote(rhs.Typename())),
+			ctx.NewStringf("attempted binary and operation with right-hand-side of type %s", rhs.Typename()),
 		)
 	}
 	if !rhsBoolean.data {
@@ -4952,7 +4952,7 @@ func (self *AstExpressionOr) Eval(ctx *Context, env *Environment) (Value, error)
 	if !lhsIsBoolean {
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("attempted binary or operation with left-hand-side of type %s", quote(lhs.Typename())),
+			ctx.NewStringf("attempted binary or operation with left-hand-side of type %s", lhs.Typename()),
 		)
 	}
 	if lhsBoolean.data {
@@ -4968,7 +4968,7 @@ func (self *AstExpressionOr) Eval(ctx *Context, env *Environment) (Value, error)
 	if !rhsIsBoolean {
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("attempted binary or operation with right-hand-side of type %s", quote(rhs.Typename())),
+			ctx.NewStringf("attempted binary or operation with right-hand-side of type %s", rhs.Typename()),
 		)
 	}
 	if rhsBoolean.data {
@@ -5088,7 +5088,7 @@ func (self *AstExpressionLe) Eval(ctx *Context, env *Environment) (Value, error)
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted <= operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted <= operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5136,7 +5136,7 @@ func (self *AstExpressionGe) Eval(ctx *Context, env *Environment) (Value, error)
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted >= operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted >= operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5184,7 +5184,7 @@ func (self *AstExpressionLt) Eval(ctx *Context, env *Environment) (Value, error)
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted < operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted < operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5232,7 +5232,7 @@ func (self *AstExpressionGt) Eval(ctx *Context, env *Environment) (Value, error)
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted > operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted > operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5276,7 +5276,7 @@ func (self *AstExpressionEqRe) Eval(ctx *Context, env *Environment) (Value, erro
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted =~ operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted =~ operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5320,7 +5320,7 @@ func (self *AstExpressionNeRe) Eval(ctx *Context, env *Environment) (Value, erro
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted !~ operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted !~ operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5385,7 +5385,7 @@ func (self *AstExpressionAdd) Eval(ctx *Context, env *Environment) (Value, error
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted + operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted + operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5427,7 +5427,7 @@ func (self *AstExpressionSub) Eval(ctx *Context, env *Environment) (Value, error
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted - operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted - operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5469,7 +5469,7 @@ func (self *AstExpressionMul) Eval(ctx *Context, env *Environment) (Value, error
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted * operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted * operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5511,7 +5511,7 @@ func (self *AstExpressionDiv) Eval(ctx *Context, env *Environment) (Value, error
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted / operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted / operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5559,7 +5559,7 @@ func (self *AstExpressionRem) Eval(ctx *Context, env *Environment) (Value, error
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted %% operation with types %s and %s", quote(lhs.Typename()), quote(rhs.Typename())),
+		ctx.NewStringf("attempted %% operation with types %s and %s", lhs.Typename(), rhs.Typename()),
 	)
 }
 
@@ -5640,13 +5640,13 @@ func (self *AstExpressionAccessIndex) Eval(ctx *Context, env *Environment) (Valu
 		}
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("invalid %s to %s access with field %v", store.Typename(), storeDeref.Typename(), field),
+			ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 		)
 	}
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted to access field of type %s with type %s", quote(store.Typename()), quote(field.Typename())),
+		ctx.NewStringf("attempted to access field of type %s with type %s", store.Typename(), field.Typename()),
 	)
 }
 
@@ -5699,13 +5699,13 @@ func (self *AstExpressionAccessScope) Eval(ctx *Context, env *Environment) (Valu
 		}
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("invalid %s to %s access with field %v", store.Typename(), storeDeref.Typename(), field),
+			ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 		)
 	}
 
 	return nil, NewError(
 		self.Location,
-		ctx.NewStringf("attempted to access field of type %s", quote(store.Typename())),
+		ctx.NewStringf("attempted to access field of type %s", store.Typename()),
 	)
 }
 
@@ -5782,7 +5782,7 @@ func (self *AstExpressionAccessDot) Eval(ctx *Context, env *Environment) (Value,
 
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("invalid %s to %s access with field %v", store.Typename(), storeDeref.Typename(), field),
+			ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 		)
 	}
 
@@ -5871,7 +5871,7 @@ func (self *AstExpressionDeref) Eval(ctx *Context, env *Environment) (Value, err
 	if !ok {
 		return nil, NewError(
 			self.Location,
-			ctx.NewStringf("attempted dereference of non-reference type %s", quote(value.Typename())),
+			ctx.NewStringf("attempted dereference of non-reference type %s", value.Typename()),
 		)
 	}
 
@@ -5942,12 +5942,12 @@ func (self *AstExpressionFunctionCall) Eval(ctx *Context, env *Environment) (Val
 			if storeReference, ok := store.(*Reference); ok {
 				return nil, NewError(
 					self.Location,
-					ctx.NewStringf("invalid method access on reference to type %s with name %v", quote(storeReference.data.Typename()), accessDot.Field.Name),
+					ctx.NewStringf("invalid method access on type reference to %s with name %v", storeReference.data.Typename(), accessDot.Field.Name),
 				)
 			}
 			return nil, NewError(
 				self.Location,
-				ctx.NewStringf("invalid method access on type %s with name %v", quote(store.Typename()), accessDot.Field.Name),
+				ctx.NewStringf("invalid method access on type %s with name %v", store.Typename(), accessDot.Field.Name),
 			)
 		}
 
@@ -6088,7 +6088,7 @@ func (self AstConditional) exec(ctx *Context, env *Environment) (ControlFlow, bo
 	if !ok {
 		return ControlFlow{}, false, NewError(
 			self.Location,
-			ctx.NewStringf("conditional with non-boolean type %s", quote(value.Typename())),
+			ctx.NewStringf("conditional with non-boolean type %s", value.Typename()),
 		)
 	}
 
@@ -6276,13 +6276,13 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		if self.IdentifierV != nil {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("attempted key-value iteration over iterator %s", quote(collection.Typename())),
+				ctx.NewStringf("attempted key-value iteration over iterator of type %s", collection.Typename()),
 			)
 		}
 		if self.KIsReference {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("cannot use a key-reference over iterator %s", quote(collection.Typename())),
+				ctx.NewStringf("cannot use a key-reference over iterator of type %s", collection.Typename()),
 			)
 		}
 
@@ -6325,13 +6325,13 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		if self.IdentifierV != nil {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("attempted key-value iteration over type %s", quote(collection.Typename())),
+				ctx.NewStringf("attempted key-value iteration over type %s", collection.Typename()),
 			)
 		}
 		if self.KIsReference {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("cannot use a key-reference over type %s", quote(collection.Typename())),
+				ctx.NewStringf("cannot use a key-reference over type %s", collection.Typename()),
 			)
 		}
 		collectionInteger, err := ValueAsIndex(collectionNumber)
@@ -6363,7 +6363,7 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		if self.IdentifierV != nil {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("attempted key-value iteration over type %s", quote(collection.Typename())),
+				ctx.NewStringf("attempted key-value iteration over type %s", collection.Typename()),
 			)
 		}
 		elements := collectionVector.elements()
@@ -6405,7 +6405,7 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		if self.KIsReference {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("cannot use a key-reference over type %s", quote(collection.Typename())),
+				ctx.NewStringf("cannot use a key-reference over type %s", collection.Typename()),
 			)
 		}
 		// Save the list of key-value pairs so that modification to the
@@ -6446,13 +6446,13 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 		if self.IdentifierV != nil {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("attempted key-value iteration over type %s", quote(collection.Typename())),
+				ctx.NewStringf("attempted key-value iteration over type %s", collection.Typename()),
 			)
 		}
 		if self.KIsReference {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("cannot use a key-reference over type %s", quote(collection.Typename())),
+				ctx.NewStringf("cannot use a key-reference over type %s", collection.Typename()),
 			)
 		}
 		for _, element := range collectionSet.Elements() {
@@ -6476,7 +6476,7 @@ func (self *AstStatementFor) Eval(ctx *Context, env *Environment) (ControlFlow, 
 	} else {
 		return ControlFlow{}, NewError(
 			self.Location,
-			ctx.NewStringf("attempted iteration over type %s", quote(collection.Typename())),
+			ctx.NewStringf("attempted iteration over type %s", collection.Typename()),
 		)
 	}
 
@@ -6513,7 +6513,7 @@ func (self *AstStatementWhile) Eval(ctx *Context, env *Environment) (ControlFlow
 		if !ok {
 			return ControlFlow{}, NewError(
 				self.Location,
-				ctx.NewStringf("conditional with non-boolean type %s", quote(expression.Typename())),
+				ctx.NewStringf("conditional with non-boolean type %s", expression.Typename()),
 			)
 		}
 
@@ -6815,13 +6815,13 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 			}
 			return nil, NewError(
 				exprAccessIndex.Location,
-				ctx.NewStringf("invalid %s to %s access with field %v", innerStore.Typename(), storeDeref.Typename(), field),
+				ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 			)
 		}
 
 		return nil, NewError(
 			exprAccessIndex.Location,
-			ctx.NewStringf("attempted to access field of type %s with type %s", quote(innerStore.Typename()), quote(field.Typename())),
+			ctx.NewStringf("attempted to access field of type %s with type %s", innerStore.Typename(), field.Typename()),
 		)
 	}
 
@@ -6862,13 +6862,13 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 			}
 			return nil, NewError(
 				exprAccessScope.Location,
-				ctx.NewStringf("invalid %s to %s access with field %v", innerStore.Typename(), storeDeref.Typename(), field),
+				ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 			)
 		}
 
 		return nil, NewError(
 			exprAccessScope.Location,
-			ctx.NewStringf("attempted to access field of type %s", quote(innerStore.Typename())),
+			ctx.NewStringf("attempted to access field of type %s", innerStore.Typename()),
 		)
 	}
 
@@ -6909,7 +6909,7 @@ func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Val
 			}
 			return nil, NewError(
 				exprAccessDot.Location,
-				ctx.NewStringf("invalid %s to %s access with field %v", innerStore.Typename(), storeDeref.Typename(), field),
+				ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 			)
 		}
 
@@ -7047,13 +7047,13 @@ func (self *AstStatementAssignment) Eval(ctx *Context, env *Environment) (Contro
 		}
 		return ControlFlow{}, NewError(
 			self.Location,
-			ctx.NewStringf("invalid %s to %s access with field %v", store.Typename(), storeDeref.Typename(), field),
+			ctx.NewStringf("invalid reference to %s access with field %v", storeDeref.Typename(), field),
 		)
 	}
 
 	return ControlFlow{}, NewError(
 		self.Location,
-		ctx.NewStringf("attempted access into type %s with type %s", quote(store.Typename()), quote(field.Typename())),
+		ctx.NewStringf("attempted access into type %s with type %s", store.Typename(), field.Typename()),
 	)
 }
 
@@ -8596,7 +8596,7 @@ func call(ctx *Context, location *SourceLocation, callable Value, arguments []Va
 
 	return nil, NewError(
 		location,
-		ctx.NewStringf("attempted to call non-function type %s with value %s", quote(callable.Typename()), callable.String()),
+		ctx.NewStringf("attempted to call non-function type %s with value %v", callable.Typename(), callable),
 	)
 }
 
@@ -9769,7 +9769,7 @@ func BuiltinVectorAny(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if resultBoolean.data {
@@ -9793,7 +9793,7 @@ func BuiltinVectorAll(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if !resultBoolean.data {
@@ -9840,7 +9840,7 @@ func BuiltinVectorFilter(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if resultBoolean.data {
@@ -10189,12 +10189,12 @@ func BuiltinMapInit(ctx *Context) Value {
 				}
 				iteratedMap, ok := iterated.(*Map)
 				if !ok || iteratedMap.Count() != 2 {
-					return nil, NewError(nil, ctx.NewStringf("iterator next must return a two element map, received %s", iterated))
+					return nil, NewError(nil, ctx.NewStringf("iterator next must return a two element map, received %v", iterated))
 				}
 				iteratedKey, iteratedHasKey := iteratedMap.Lookup(ctx.constStringKey)
 				iteratedValue, iteratedHasValue := iteratedMap.Lookup(ctx.constStringValue)
 				if !iteratedHasKey || !iteratedHasValue {
-					return nil, NewError(nil, ctx.NewStringf("expected iterator value to be a two element map with keys %s and %s, received %s", ctx.constStringKey, ctx.constStringValue, iterated))
+					return nil, NewError(nil, ctx.NewStringf("expected iterator value to be a two element map with keys %v and %v, received %v", ctx.constStringKey, ctx.constStringValue, iterated))
 				}
 				err = result.Insert(iteratedKey.Copy(), iteratedValue.Copy())
 				if err != nil {
@@ -10209,12 +10209,12 @@ func BuiltinMapInit(ctx *Context) Value {
 			for _, element := range valueVector.elements() {
 				elementMap, ok := element.(*Map)
 				if !ok || elementMap.Count() != 2 {
-					return nil, NewError(nil, ctx.NewStringf("expected vector element to be a two element map, received %s", element))
+					return nil, NewError(nil, ctx.NewStringf("expected vector element to be a two element map, received %v", element))
 				}
 				elementKey, elementHasKey := elementMap.Lookup(ctx.constStringKey)
 				elementValue, elementHasValue := elementMap.Lookup(ctx.constStringValue)
 				if !elementHasKey || !elementHasValue {
-					return nil, NewError(nil, ctx.NewStringf("expected vector element to be a two element map with keys %s and %s, received %s", ctx.constStringKey, ctx.constStringValue, element))
+					return nil, NewError(nil, ctx.NewStringf("expected vector element to be a two element map with keys %v and %v, received %v", ctx.constStringKey, ctx.constStringValue, element))
 				}
 				err := result.Insert(elementKey.Copy(), elementValue.Copy())
 				if err != nil {
@@ -10240,12 +10240,12 @@ func BuiltinMapInit(ctx *Context) Value {
 			for _, element := range valueSet.Elements() {
 				elementMap, ok := element.(*Map)
 				if !ok || elementMap.Count() != 2 {
-					return nil, NewError(nil, ctx.NewStringf("expected set element to be a two element map, received %s", element))
+					return nil, NewError(nil, ctx.NewStringf("expected set element to be a two element map, received %v", element))
 				}
 				elementKey, elementHasKey := elementMap.Lookup(ctx.constStringKey)
 				elementValue, elementHasValue := elementMap.Lookup(ctx.constStringValue)
 				if !elementHasKey || !elementHasValue {
-					return nil, NewError(nil, ctx.NewStringf("expected set element to be a two element map with keys %s and %s, received %s", ctx.constStringKey, ctx.constStringValue, element))
+					return nil, NewError(nil, ctx.NewStringf("expected set element to be a two element map with keys %v and %v, received %v", ctx.constStringKey, ctx.constStringValue, element))
 				}
 				err := result.Insert(elementKey.Copy(), elementValue.Copy())
 				if err != nil {
@@ -10343,7 +10343,7 @@ func BuiltinMapAny(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if resultBoolean.data {
@@ -10374,7 +10374,7 @@ func BuiltinMapAll(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if !resultBoolean.data {
@@ -10406,12 +10406,12 @@ func BuiltinMapMap(ctx *Context) Value {
 
 			resultMap, ok := result.(*Map)
 			if !ok || resultMap.Count() != 2 {
-				return nil, NewError(nil, ctx.NewStringf("%s must return a two element map, received %s", arguments[1], result))
+				return nil, NewError(nil, ctx.NewStringf("%v must return a two element map, received %v", arguments[1], result))
 			}
 			resultKey, resultHasKey := resultMap.Lookup(ctx.constStringKey)
 			resultValue, resultHasValue := resultMap.Lookup(ctx.constStringValue)
 			if !resultHasKey || !resultHasValue {
-				return nil, NewError(nil, ctx.NewStringf("expected %s return value to be a two element map with keys %s and %s, received %s", arguments[1], ctx.constStringKey, ctx.constStringValue, result))
+				return nil, NewError(nil, ctx.NewStringf("expected %v return value to be a two element map with keys %v and %v, received %v", arguments[1], ctx.constStringKey, ctx.constStringValue, result))
 			}
 
 			mapped = append(mapped, MapPair{resultKey.Copy(), resultValue.Copy()})
@@ -10445,7 +10445,7 @@ func BuiltinMapFilter(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if resultBoolean.data {
@@ -10729,7 +10729,7 @@ func BuiltinSetAny(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if resultBoolean.data {
@@ -10753,7 +10753,7 @@ func BuiltinSetAll(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if !resultBoolean.data {
@@ -10800,7 +10800,7 @@ func BuiltinSetFilter(ctx *Context) Value {
 
 			resultBoolean, ok := result.(*Boolean)
 			if !ok {
-				return nil, NewError(nil, ctx.NewStringf("expected function %s to return a boolean (received %s %s)", arguments[1], result.Typename(), result))
+				return nil, NewError(nil, ctx.NewStringf("expected function %v to return a boolean (received %s %v)", arguments[1], result.Typename(), result))
 			}
 
 			if resultBoolean.data {

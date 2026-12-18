@@ -28,4 +28,4 @@ try {
 #
 # "invalid function argument count (expected 1, received 2)"
 # "attempted iterator::reduce on an exhausted iterator"
-# "attempted + operation with types `number` and `string`"
+# "attempted + operation with types number and string"
