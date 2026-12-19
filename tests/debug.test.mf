@@ -62,5 +62,5 @@ try { debug(z); } catch err { debug($"error: {err}"); } debug("\n");
 # Map{}
 # Set{}
 # ABC
-# error: metafunction `into_string` returned Map{}
+# error: metafunction meta::into_string@[debug.test.mf, line 37] returned Map{}
 # error: oopsie

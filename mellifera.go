@@ -307,29 +307,30 @@ func callableSelfIsPassedByReference(function Value) bool {
 	}
 }
 
-// Invokes the provided metafunction, passing an implicit copy or reference
-// `self` to the metafunction. Effectively a utility function for the common
-// pattern of calling value.into_string() or a similarly-flavored callable.
-func (ctx *Context) callMetaWithSelf(location *SourceLocation, metaFunction Value, self Value) (Value, error) {
-	if !callableSelfIsPassedByReference(metaFunction) {
-		return call(ctx, location, metaFunction, []Value{self.Copy()})
-	}
-	result, err := call(ctx, location, metaFunction, []Value{ctx.newReference(self)})
-	unmarkReferenced(self)
-	return result, err
-}
-
+// Convert the provided value into a string, passing a copy of the value to the
+// value's into_string() metafunction if one is defined, or using default value
+// stringification otherwise.
+//
+// Produces an error if an into_string() metafunction is not defined with
+// function(self) { ... } taking self by value, or if the into_string()
+// metafunction returns a non-string value.
 func (ctx *Context) ValueIntoString(location *SourceLocation, value Value) (*String, error) {
 	if metaFunction, ok := MetaFunction(ctx, value, ctx.constStringIntoString); ok {
-		result, err := ctx.callMetaWithSelf(location, metaFunction, value)
+		if callableSelfIsPassedByReference(metaFunction) {
+			return nil, NewError(
+				location,
+				ctx.NewStringf("metafunction %v must pass receiver argument self by value", metaFunction),
+			)
+		}
+		result, err := call(ctx, location, metaFunction, []Value{value.Copy()})
 		if err != nil {
 			return nil, err
 		}
 		resultString, ok := result.(*String)
 		if !ok {
 			return nil, NewError(
-				nil,
-				ctx.NewStringf("metafunction %s returned %v", quote(ctx.constStringIntoString.data), result),
+				location,
+				ctx.NewStringf("metafunction %v returned %v", metaFunction, result),
 			)
 		}
 		return resultString.Copy().(*String), nil
