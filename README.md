@@ -412,9 +412,6 @@ error: failed to read file "/path/to/file/that/does/not/exist.txt" (file not fou
 ...within function@[examples/exceptions.mf, line 16] called from examples/exceptions.mf, line 21
 ```
 
-A brief language overview can be found in `overview.mf`, and additional example
-programs can be found under the `examples` directory.
-
 ## Installing
 
 Build the Mellifera interpreter + associated tooling and install Mellifera to
