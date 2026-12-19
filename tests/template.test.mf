@@ -59,6 +59,20 @@ foo{{
 {123}
 }}bar
 ```.trim());
+
+print("\n");
+
+# Validate that multi-line templates properly advance the source location line
+# number.
+let x = $```{
+    1
+    +
+    2
+}```;
+let y = $"{
+    3
+}";
+error $"x is {x} and y is {y}";
 ################################################################################
 # "foo"
 # "123"
@@ -84,3 +98,5 @@ foo{{
 #
 # "foo\n123\nbar"
 # "foo{\n123\n}bar"
+#
+# [template.test.mf, line 75] error: x is 3 and y is 3

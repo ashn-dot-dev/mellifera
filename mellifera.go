@@ -3503,7 +3503,13 @@ func (self *Lexer) lexTemplate() (Token, error) {
 					why:      fmt.Sprintf("expected `}` to close template expression, found %s", quote(parser.currentToken.Kind)),
 				}
 			}
-			self.position += strings.LastIndex(self.remaining(), lexer.remaining())
+			// After parsing a template, manually advance through each rune of
+			// the template so that the multi-line templates properly update
+			// the current line number.
+			end := len(self.source) - len(lexer.remaining())
+			for self.position < end {
+				self.advanceRune()
+			}
 
 			return nil
 		}
