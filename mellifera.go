@@ -6796,6 +6796,10 @@ func (self AstStatementAssignment) IntoValue(ctx *Context) Value {
 //
 // The returned value is *not* copied or marked.
 func evalLvalue(expr AstExpression, ctx *Context, env *Environment, chain *[]Value) (Value, error) {
+	if exprGrouped, ok := expr.(*AstExpressionGrouped); ok {
+		return evalLvalue(exprGrouped.Expression, ctx, env, chain)
+	}
+
 	if exprAccessIndex, ok := expr.(*AstExpressionAccessIndex); ok {
 		innerStore, err := evalLvalue(exprAccessIndex.Store, ctx, env, chain)
 		if err != nil {
