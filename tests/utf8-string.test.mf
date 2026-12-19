@@ -8,6 +8,8 @@ print("\n");
 
 try { utf8::string(0x10FFFF + 1); } catch err { println($`utf8::string(0x10FFFF + 1) produced the error {repr(err)}`); }
 try { utf8::string([0x10FFFF + 1]); } catch err { println($`utf8::string([0x10FFFF + 1]) produced the error {repr(err)}`); }
+try { utf8::string(0xDFFF); } catch err { println($`utf8::string(0xDFFF) produced the error {repr(err)}`); }
+try { utf8::string([0xDFFF]); } catch err { println($`utf8::string([0xDFFF]) produced the error {repr(err)}`); }
 ################################################################################
 # utf8::string(0x61) is "a"
 # utf8::string([0x61, 0x62, 0x63]) is "abc"
@@ -17,3 +19,5 @@ try { utf8::string([0x10FFFF + 1]); } catch err { println($`utf8::string([0x10FF
 #
 # utf8::string(0x10FFFF + 1) produced the error "expected Unicode code point, received out-of-range integer 0x110000"
 # utf8::string([0x10FFFF + 1]) produced the error "expected Unicode code point, received out-of-range integer 0x110000"
+# utf8::string(0xDFFF) produced the error "expected Unicode code point, received invalid code point 0xdfff"
+# utf8::string([0xDFFF]) produced the error "expected Unicode code point, received invalid code point 0xdfff"

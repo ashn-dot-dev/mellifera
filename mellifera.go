@@ -12093,11 +12093,11 @@ func BuiltinUTF8String(ctx *Context) Value {
 			if !(0 <= n && n <= utf8.MaxRune) {
 				return nil, NewError(nil, ctx.NewStringf("expected Unicode code point, received out-of-range integer %#x", n))
 			}
-			result := ctx.NewString(string(rune(n)))
-			if !utf8.ValidString(result.data) {
-				return nil, NewError(nil, ctx.NewStringf("expected valid UTF-8 string, received %v", result))
+			r := rune(n)
+			if !utf8.ValidRune(r) {
+				return nil, NewError(nil, ctx.NewStringf("expected Unicode code point, received invalid code point %#x", n))
 			}
-			return result, nil
+			return ctx.NewString(string(r)), nil
 		}
 
 		if valueVector, ok := value.(*Vector); ok {
@@ -12110,13 +12110,13 @@ func BuiltinUTF8String(ctx *Context) Value {
 				if !(0 <= n && n <= utf8.MaxRune) {
 					return nil, NewError(nil, ctx.NewStringf("expected Unicode code point, received out-of-range integer %#x", n))
 				}
-				runes = append(runes, rune(n))
+				r := rune(n)
+				if !utf8.ValidRune(r) {
+					return nil, NewError(nil, ctx.NewStringf("expected Unicode code point, received invalid code point %#x", n))
+				}
+				runes = append(runes, r)
 			}
-			result := ctx.NewString(string(runes))
-			if !utf8.ValidString(result.data) {
-				return nil, NewError(nil, ctx.NewStringf("expected valid UTF-8 string, received %v", result))
-			}
-			return result, nil
+			return ctx.NewString(string(runes)), nil
 		}
 
 		return nil, NewError(nil, ctx.NewStringf("expected Unicode code point or vector of Unicode code points, received %v", value))
