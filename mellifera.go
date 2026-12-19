@@ -4159,7 +4159,7 @@ func (self *AstProgram) Eval(ctx *Context, env *Environment) (Value, error) {
 			return nil, NewError(cflow.Location, ctx.NewString("attempted to continue outside of a loop"))
 		}
 	}
-	return result, nil
+	return moveOrCopy(result), nil
 }
 
 type AstIdentifier struct {
