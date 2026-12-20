@@ -1,0 +1,3 @@
+return function() {
+    return import("return-module-path.mf");
+};

@@ -677,9 +677,6 @@ func BuiltinFsAppend(ctx *mellifera.Context) mellifera.Value {
 	})
 }
 
-// Stack of module paths used for the module::* values and for import() lookup.
-var modulePaths []string
-
 func modulePathIntoValue(ctx *mellifera.Context, p string) mellifera.Value {
 	return ctx.NewMapOrPanic([]mellifera.MapPair{
 		{ctx.NewString("path"), ctx.NewString(p)},
@@ -688,19 +685,11 @@ func modulePathIntoValue(ctx *mellifera.Context, p string) mellifera.Value {
 	}).Freeze()
 }
 
-func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
+func BuiltinImport(ctx *mellifera.Context, p string) mellifera.Value {
 	return ctx.NewBuiltin("import", []mellifera.Type{
 		mellifera.TVal(mellifera.STRING),
 	}, func(ctx *mellifera.Context, arguments []mellifera.Value) (mellifera.Value, error) {
 		target := arguments[0].(*mellifera.String)
-
-		modulePathsCount := len(modulePaths)
-		defer func() {
-			if r := recover(); r != nil {
-				modulePaths = modulePaths[:modulePathsCount]
-				panic(r)
-			}
-		}()
 
 		fs, err := ctx.BaseEnvironment.Get("@fs")
 		if err != nil {
@@ -715,8 +704,8 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 		paths := []string{
 			target.Data(), // direct path
 		}
-		if len(modulePaths) != 0 {
-			paths = append(paths, path.Dir(modulePaths[len(modulePaths)-1])+"/"+target.Data()) // path within current module directory
+		if p != "" {
+			paths = append(paths, path.Dir(p)+"/"+target.Data()) // path within current module directory
 		}
 		for _, p := range paths {
 			// Strip the trailing slash off of directories.
@@ -769,9 +758,8 @@ func BuiltinImport(ctx *mellifera.Context) mellifera.Value {
 
 			env := mellifera.NewEnvironment(ctx.BaseEnvironment)
 			env.Let("module", modulePathIntoValue(ctx, p))
-			modulePaths = append(modulePaths, p)
+			env.Let("import", BuiltinImport(ctx, p))
 			result, err = program.Eval(ctx, env)
-			modulePaths = modulePaths[:len(modulePaths)-1]
 			if err != nil {
 				if e, ok := err.(mellifera.Error); ok {
 					return nil, e
@@ -851,7 +839,7 @@ func main() {
 				{ctx.NewString("write"), BuiltinFsWrite(ctx)},
 				{ctx.NewString("append"), BuiltinFsAppend(ctx)},
 			}).Freeze())
-			ctx.BaseEnvironment.Let("import", BuiltinImport(ctx))
+			ctx.BaseEnvironment.Let("import", BuiltinImport(ctx, ""))
 			ctx.BaseEnvironment.Let("@js::value", ctx.NewMetaMapOrPanic("js::value", []mellifera.MapPair{
 				{ctx.NewString("get"), BuiltinJsValueGet(ctx)},
 				{ctx.NewString("set"), BuiltinJsValueSet(ctx)},
