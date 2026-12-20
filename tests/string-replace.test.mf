@@ -2,8 +2,11 @@ dumpln("foobar".replace("o", "u"));
 dumpln("foobar".replace("o", "lub"));
 dumpln("foobar".replace("o", ""));
 dumpln("foobar".replace("", "X"));
+let s = "x".repeat(math::pow(2, 16));
+try { s.replace("x", s); } catch err { dumpln(err); }
 ################################################################################
 # "fuubar"
 # "flublubbar"
 # "fbar"
 # "XfXoXoXbXaXrX"
+# "result string exceeds maximum count of 2147483647"

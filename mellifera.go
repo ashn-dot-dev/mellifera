@@ -1682,6 +1682,10 @@ func (self *Vector) Insert(index int, value Value) error {
 		return fmt.Errorf("attempted vector element insert with element type reference to %v", valueReference.data.Typename())
 	}
 
+	if self.Count() >= MAX_INDEX_INTEGER {
+		return fmt.Errorf("result vector exceeds maximum count of %v", MAX_INDEX_INTEGER)
+	}
+
 	self.CopyOnWrite()
 
 	if self.data == nil {
@@ -1717,6 +1721,10 @@ func (self *Vector) Push(value Value) error {
 
 	if valueReference, ok := value.(*Reference); ok {
 		return fmt.Errorf("attempted vector element push with element type reference to %v", valueReference.data.Typename())
+	}
+
+	if self.Count() >= MAX_INDEX_INTEGER {
+		return fmt.Errorf("result vector exceeds maximum count of %v", MAX_INDEX_INTEGER)
 	}
 
 	self.CopyOnWrite()
@@ -2318,6 +2326,10 @@ func (self *Map) Insert(key, value Value) error {
 		return fmt.Errorf("attempted map insert with value type reference to %v", valueReference.data.Typename())
 	}
 
+	if self.Count() >= MAX_INDEX_INTEGER && self.Get(key) == nil {
+		return fmt.Errorf("result map exceeds maximum count of %v", MAX_INDEX_INTEGER)
+	}
+
 	self.CopyOnWrite()
 	if self.data == nil {
 		self.data = &mapData{
@@ -2575,6 +2587,10 @@ func (self *Set) Insert(value Value) error {
 
 	if valueReference, ok := value.(*Reference); ok {
 		return fmt.Errorf("attempted set insert with element type reference to %v", valueReference.data.Typename())
+	}
+
+	if self.Count() >= MAX_INDEX_INTEGER && self.Get(value) == nil {
+		return fmt.Errorf("result set exceeds maximum count of %v", MAX_INDEX_INTEGER)
 	}
 
 	self.CopyOnWrite()
@@ -5401,12 +5417,18 @@ func (self *AstExpressionAdd) Eval(ctx *Context, env *Environment) (Value, error
 
 	if lhsString, lhsIsString := lhs.(*String); lhsIsString {
 		if rhsString, rhsIsString := rhs.(*String); rhsIsString {
+			if len(lhsString.data)+len(rhsString.data) > MAX_INDEX_INTEGER {
+				return nil, NewError(self.Location, ctx.NewStringf("result string exceeds maximum count of %v", MAX_INDEX_INTEGER))
+			}
 			return ctx.NewString(lhsString.data + rhsString.data), nil
 		}
 	}
 
 	if lhsVector, lhsIsVector := lhs.(*Vector); lhsIsVector {
 		if rhsVector, rhsIsVector := rhs.(*Vector); rhsIsVector {
+			if lhsVector.Count()+rhsVector.Count() > MAX_INDEX_INTEGER {
+				return nil, NewError(self.Location, ctx.NewStringf("result vector exceeds maximum count of %v", MAX_INDEX_INTEGER))
+			}
 			elements := []Value{}
 			for _, element := range lhsVector.elements() {
 				elements = append(elements, element.Copy())
@@ -9399,7 +9421,7 @@ func BuiltinStringJoin(ctx *Context) Value {
 		self := arguments[0].(*String)
 		vector := arguments[1].(*Vector)
 
-		var sb strings.Builder
+		count := 0
 		for index, value := range vector.elements() {
 			string, ok := value.(*String)
 			if !ok {
@@ -9409,9 +9431,21 @@ func BuiltinStringJoin(ctx *Context) Value {
 				)
 			}
 			if index != 0 {
+				count += len(self.data)
+			}
+			count += len(string.data)
+			if count > MAX_INDEX_INTEGER {
+				return nil, NewError(nil, ctx.NewStringf("result string exceeds maximum count of %v", MAX_INDEX_INTEGER))
+			}
+		}
+
+		var sb strings.Builder
+		sb.Grow(count)
+		for index, value := range vector.elements() {
+			if index != 0 {
 				sb.WriteString(self.data)
 			}
-			sb.WriteString(string.data)
+			sb.WriteString(value.(*String).data)
 		}
 
 		return ctx.NewString(sb.String()), nil
@@ -9444,7 +9478,6 @@ func BuiltinStringCut(ctx *Context) Value {
 func BuiltinStringRepeat(ctx *Context) Value {
 	return ctx.NewBuiltin("string::repeat", []Type{TVal(STRING), TVal(NUMBER)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*String)
-		data := []byte(self.data)
 
 		count, err := ValueAsSafeInteger(arguments[1])
 		if err != nil {
@@ -9453,13 +9486,11 @@ func BuiltinStringRepeat(ctx *Context) Value {
 		if count < 0 {
 			return nil, NewError(nil, ctx.NewStringf("expected non-negative integer, received %v", arguments[1]))
 		}
-
-		var sb strings.Builder
-		for i := int64(0); i < count; i += 1 {
-			sb.Write(data)
+		if count != 0 && int64(len(self.data)) > MAX_INDEX_INTEGER/count {
+			return nil, NewError(nil, ctx.NewStringf("result string exceeds maximum count of %v", MAX_INDEX_INTEGER))
 		}
 
-		return ctx.NewString(sb.String()), nil
+		return ctx.NewString(strings.Repeat(self.data, int(count))), nil
 	})
 }
 
@@ -9469,7 +9500,12 @@ func BuiltinStringReplace(ctx *Context) Value {
 		target := arguments[1].(*String)
 		replacement := arguments[2].(*String)
 
-		return ctx.NewString(strings.ReplaceAll(self.data, target.data, replacement.data)), nil
+		replaced := strings.ReplaceAll(self.data, target.data, replacement.data)
+		if len(replaced) > MAX_INDEX_INTEGER {
+			return nil, NewError(nil, ctx.NewStringf("result string exceeds maximum count of %v", MAX_INDEX_INTEGER))
+		}
+
+		return ctx.NewString(replaced), nil
 	})
 }
 
@@ -9606,7 +9642,12 @@ func BuiltinRegexpReplace(ctx *Context) Value {
 		text := arguments[1].(*String)
 		replacement := arguments[2].(*String)
 
-		return ctx.NewString(self.data.ReplaceAllLiteralString(text.data, replacement.data)), nil
+		replaced := self.data.ReplaceAllLiteralString(text.data, replacement.data)
+		if len(replaced) > MAX_INDEX_INTEGER {
+			return nil, NewError(nil, ctx.NewStringf("result string exceeds maximum count of %v", MAX_INDEX_INTEGER))
+		}
+
+		return ctx.NewString(replaced), nil
 	})
 }
 
@@ -10031,14 +10072,14 @@ func BuiltinVectorRepeat(ctx *Context) Value {
 		if count < 0 {
 			return nil, NewError(nil, ctx.NewStringf("expected non-negative integer, received %v", arguments[1]))
 		}
+		if count != 0 && int64(self.Count()) > MAX_INDEX_INTEGER/count {
+			return nil, NewError(nil, ctx.NewStringf("result vector exceeds maximum count of %v", MAX_INDEX_INTEGER))
+		}
 
-		elements := make([]Value, int64(self.Count())*count)
-		elementsIndex := 0
-		for range count {
-			for _, element := range self.elements() {
-				elements[elementsIndex] = element.Copy()
-				elementsIndex += 1
-			}
+		source := self.elements()
+		elements := make([]Value, int64(len(source))*count)
+		for i := range elements {
+			elements[i] = source[i%len(source)].Copy()
 		}
 
 		return ctx.NewVector(elements)
