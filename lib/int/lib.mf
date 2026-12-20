@@ -385,9 +385,9 @@ let big = type {
         #              hex with base x, and 0x for hex with base X.
         # $3 zero (0): Pad with zeros up to the provided width.
         # $4 wstr (width): Minimum total width of the output string.
-        # $5 base (dbxX): Digit base => b for binary, o for octal, x for hex
-        #                 (lowercase digits), X for hex (uppercase digits), or
-        #                 d for decimal integer.
+        # $5 base (dboxX): Digit base => b for binary, o for octal, x for hex
+        #                  (lowercase digits), X for hex (uppercase digits), or
+        #                  d for decimal integer.
         if format !~ r`^(\+)?(#)?(0)?(\d*)([dboxX])$` {
             error $`expected format string matching \+?#?0?\d*[dboxX], received {repr(format)}`;
         }
