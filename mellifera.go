@@ -9064,9 +9064,9 @@ func BuiltinNumberFormat(ctx *Context) Value {
 	// $3 zero (0): Pad with zeros up to the provided width.
 	// $4 wstr (width): Minimum total width of the output string.
 	// $5 prec (precision): Number of displayed digits after the decimal point.
-	// $6 base (fdbxX): Digit base => b for binary, o for octal, x for hex
-	//                  (lowercase digits), X for hex (uppercase digits), d for
-	//                  decimal integer, f for decimal float.
+	// $6 base (fdboxX): Digit base => b for binary, o for octal, x for hex
+	//                   (lowercase digits), X for hex (uppercase digits), d for
+	//                   decimal integer, f for decimal float.
 	formatString := `^(\+)?(#)?(0)?(\d*)(\.\d+)?([fdboxX])$`
 	formatRegexp := regexp.MustCompile(formatString)
 	// Expected format used for error messages, matching the general shape of
