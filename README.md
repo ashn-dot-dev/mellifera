@@ -2,7 +2,7 @@
 
 Mellifera is a scripting language featuring mutable value semantics with
 explicit references, structural equality, copy-on-write data sharing, strong
-dynamic typing, and a lightweight structural type system.
+dynamic typing, and lightweight user-defined types.
 
 ```
 println("hello 🐝");
@@ -127,15 +127,15 @@ let pass_by_value = function(val) {
     println($"[inside pass_by_value] val ends as {val}");
 };
 
-let pass_by_reference = function(ref) {
-    println($"[inside pass_by_reference] ref starts as {ref} with referenced value {ref.*}");
+let pass_by_explicit_reference = function(ref) {
+    println($"[inside pass_by_explicit_reference] ref starts as {ref} with referenced value {ref.*}");
 
     # Here ref is a reference to the original value outside of this function's
     # lexical scope, so mutation performed by `ref.*.push` will change that
     # original value.
     ref.*.push(123); # .* is the postfix dereference operator
 
-    println($"[inside pass_by_reference] ref ends as {ref} with referenced value {ref.*}");
+    println($"[inside pass_by_explicit_reference] ref ends as {ref} with referenced value {ref.*}");
 };
 
 let x = ["foo", "bar", "baz"];
@@ -146,9 +146,9 @@ println($"[outside pass_by_value] x ends as {x}");
 print("\n");
 
 let y = ["abc", "def", "ghi"];
-println($"[outside pass_by_reference] y starts as {y}");
-pass_by_reference(y.&); # .& is the postfix reference operator
-println($"[outside pass_by_reference] y ends as {y}");
+println($"[outside pass_by_explicit_reference] y starts as {y}");
+pass_by_explicit_reference(y.&); # .& is the postfix reference operator
+println($"[outside pass_by_explicit_reference] y ends as {y}");
 ```
 
 ```
@@ -158,10 +158,10 @@ $ mf examples/explicit-references.mf
 [inside pass_by_value] val ends as ["foo", "bar", "baz", 123]
 [outside pass_by_value] x ends as ["foo", "bar", "baz"]
 
-[outside pass_by_reference] y starts as ["abc", "def", "ghi"]
-[inside pass_by_reference] ref starts as reference@0x372ec01e3390 with referenced value ["abc", "def", "ghi"]
-[inside pass_by_reference] ref ends as reference@0x372ec01e3390 with referenced value ["abc", "def", "ghi", 123]
-[outside pass_by_reference] y ends as ["abc", "def", "ghi", 123]
+[outside pass_by_explicit_reference] y starts as ["abc", "def", "ghi"]
+[inside pass_by_explicit_reference] ref starts as reference@0x1d0868e80ca0 with referenced value ["abc", "def", "ghi"]
+[inside pass_by_explicit_reference] ref ends as reference@0x1d0868e80ca0 with referenced value ["abc", "def", "ghi", 123]
+[outside pass_by_explicit_reference] y ends as ["abc", "def", "ghi", 123]
 ```
 
 Mellifera's mutable value semantics mean that references can only be created at
