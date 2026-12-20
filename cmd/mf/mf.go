@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strings"
 	"syscall"
+	"unicode/utf8"
 
 	"ashn.dev/mellifera"
 )
@@ -78,6 +79,9 @@ func BuiltinImport(ctx *mellifera.Context, path string) mellifera.Value {
 			bytes, err := os.ReadFile(absolute)
 			if err != nil {
 				continue
+			}
+			if !utf8.Valid(bytes) {
+				return nil, mellifera.NewError(nil, ctx.NewStringf("module %v is not valid UTF-8", ctx.NewString(absolute)))
 			}
 			source := string(bytes)
 
@@ -570,6 +574,9 @@ func evalFile(ctx *mellifera.Context, path string) (mellifera.Value, error) {
 	bytes, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
+	}
+	if !utf8.Valid(bytes) {
+		return nil, mellifera.NewError(nil, ctx.NewStringf("program %v is not valid UTF-8", ctx.NewString(path)))
 	}
 	return evalSource(ctx, string(bytes), &mellifera.SourceLocation{path, 1})
 }

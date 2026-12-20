@@ -597,7 +597,7 @@ func BuiltinFsRead(ctx *mellifera.Context) mellifera.Value {
 		// mapping that ignores the concept of directory structure.
 		text, ok := fsMap.Lookup(ctx.NewString(path.Clean(file.Data())))
 		if !ok {
-			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to read file %v (file not found)", file))
+			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to read file %q (file not found)", file))
 		}
 		_, ok = text.(*mellifera.String)
 		if !ok {
