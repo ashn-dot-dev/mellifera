@@ -291,8 +291,8 @@ func unmarkReferenced(value Value) {
 }
 
 // Reports whether a callable's implicit `self` argument is passed by reference
-// in function call with a dot access expression as the left hand side of that
-// expression.
+// in a function call with a dot access expression as the left hand side of
+// that expression.
 //
 // function(self) { ... }   # pass by value
 // function.&(self) { ... } # pass by reference
