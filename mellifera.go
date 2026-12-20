@@ -9685,15 +9685,18 @@ func BuiltinVectorInit(ctx *Context) Value {
 			if err != nil {
 				return nil, NewError(nil, ctx.NewString(err.Error()))
 			}
-
-			result := ctx.NewEmptyVector()
-			for i := int64(0); i < integer; i += 1 {
-				err := result.Push(ctx.NewNull())
-				if err != nil {
-					return nil, NewError(nil, ctx.NewString(err.Error()))
-				}
+			if integer < 0 {
+				return nil, NewError(nil, ctx.NewStringf("expected non-negative integer, received %v", valueNumber))
 			}
-			return result, nil
+			if integer > MAX_INDEX_INTEGER {
+				return nil, NewError(nil, ctx.NewStringf("result vector exceeds maximum count of %v", MAX_INDEX_INTEGER))
+			}
+
+			elements := make([]Value, integer)
+			for i := range elements {
+				elements[i] = ctx.NewNull()
+			}
+			return ctx.NewVector(elements)
 		}
 
 		if valueVector, ok := value.(*Vector); ok {
