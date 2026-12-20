@@ -6,7 +6,6 @@ import (
 	"os"
 	"path"
 	"runtime/debug"
-	"strings"
 	"syscall/js"
 
 	"ashn.dev/mellifera"
@@ -596,7 +595,7 @@ func BuiltinFsRead(ctx *mellifera.Context) mellifera.Value {
 
 		// Directly map string filenames to text content. This is a flat
 		// mapping that ignores the concept of directory structure.
-		text, ok := fsMap.Lookup(file)
+		text, ok := fsMap.Lookup(ctx.NewString(path.Clean(file.Data())))
 		if !ok {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to read file %v (file not found)", file))
 		}
@@ -628,7 +627,7 @@ func BuiltinFsWrite(ctx *mellifera.Context) mellifera.Value {
 
 		// Directly map string filenames to text content. This is a flat
 		// mapping that ignores the concept of directory structure.
-		err = fsMap.Insert(file, data)
+		err = fsMap.Insert(ctx.NewString(path.Clean(file.Data())), data)
 		if err != nil {
 			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
 		}
@@ -656,6 +655,7 @@ func BuiltinFsAppend(ctx *mellifera.Context) mellifera.Value {
 
 		// Directly map string filenames to text content. This is a flat
 		// mapping that ignores the concept of directory structure.
+		file = ctx.NewString(path.Clean(file.Data()))
 		text, ok := fsMap.Lookup(file)
 		if !ok {
 			err = fsMap.Insert(file, data)
@@ -701,20 +701,17 @@ func BuiltinImport(ctx *mellifera.Context, p string) mellifera.Value {
 		}
 
 		var result mellifera.Value = nil
-		paths := []string{
-			target.Data(), // direct path
+		paths := []string{}
+		if p != "" && !path.IsAbs(target.Data()) {
+			paths = append(paths, path.Join(path.Dir(p), target.Data())) // path within current module directory
 		}
-		if p != "" {
-			paths = append(paths, path.Dir(p)+"/"+target.Data()) // path within current module directory
-		}
+		paths = append(paths, path.Clean(target.Data())) // direct path
 		for _, p := range paths {
-			// Strip the trailing slash off of directories.
-			p = strings.TrimSuffix(p, "/")
-			if _, ok := fsMap.Lookup(ctx.NewString(p + "/lib.mf")); ok {
+			if _, ok := fsMap.Lookup(ctx.NewString(path.Join(p, "lib.mf"))); ok {
 				// If the path is a directory, such as in the case of a
 				// library, load the entry point to the library and/or group of
 				// files, using the name <directory>/lib.mf by convention.
-				p = p + "/lib.mf"
+				p = path.Join(p, "lib.mf")
 			}
 
 			if cached, ok := ctx.GetModule(p); ok {
