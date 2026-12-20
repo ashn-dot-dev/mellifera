@@ -78,6 +78,16 @@ catch err {
     assert(module::file == "import.test.mf");
     assert(module::directory.ends_with("/tests"));
 }
+
+# Ensure that performing an import within a module after that module has
+# returned will still import relative to that module's location.
+try {
+    let lazy = import("import/lazy.mf");
+    assert(lazy().ends_with("import/return-module-path.mf"));
+}
+catch err {
+    println(err);
+}
 ################################################################################
 # module "nope.mf" not found
 # module "../lib" not found
