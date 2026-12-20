@@ -3,9 +3,14 @@ println($`", ".join([]) is {repr(", ".join([]))}`);
 println($`"".join(["foo", "bar", "baz"]) is {repr("".join(["foo", "bar", "baz"]))}`);
 println($`"".join([]) is {repr("".join([]))}`);
 try { "".join(["foo", 456, "baz"]); } catch err { println($"error: {err}"); }
+let s = "x".repeat(math::pow(2, 16));
+try { "".join([s].repeat(math::pow(2, 16))); } catch err { println($"error: {err}"); }
+try { s.join([""].repeat(math::pow(2, 16))); } catch err { println($"error: {err}"); }
 ################################################################################
 # ", ".join(["foo", "bar", "baz"]) is "foo, bar, baz"
 # ", ".join([]) is ""
 # "".join(["foo", "bar", "baz"]) is "foobarbaz"
 # "".join([]) is ""
 # error: expected string value for vector element at index 1, received number
+# error: result string exceeds maximum count of 2147483647
+# error: result string exceeds maximum count of 2147483647

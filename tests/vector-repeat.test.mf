@@ -1,6 +1,7 @@
 dumpln([].repeat(0));
 dumpln([].repeat(1));
 dumpln([].repeat(2));
+dumpln([].repeat(9007199254740991));
 
 print("\n");
 
@@ -17,7 +18,10 @@ print("\n");
 
 try { ["foo"].repeat(1.5); } catch err { dumpln(err); }
 try { ["foo"].repeat(-1); } catch err { dumpln(err); }
+try { ["x"].repeat(math::pow(2, 32)); } catch err { dumpln(err); }
+try { ["foo", 123].repeat(math::pow(2, 31)); } catch err { dumpln(err); }
 ################################################################################
+# []
 # []
 # []
 # []
@@ -31,3 +35,5 @@ try { ["foo"].repeat(-1); } catch err { dumpln(err); }
 #
 # "cannot convert 1.5 into an integer without truncation"
 # "expected non-negative integer, received -1"
+# "result vector exceeds maximum count of 2147483647"
+# "result vector exceeds maximum count of 2147483647"

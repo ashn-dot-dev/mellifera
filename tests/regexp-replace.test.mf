@@ -1,5 +1,6 @@
 dumpln(r`oo`.replace("foo bar foo", "OO"));
 dumpln(r`\w`.replace("foo bar foo", "x"));
+let s = "x".repeat(math::pow(2, 16));
 ################################################################################
 # "fOO bar fOO"
 # "xxx xxx xxx"
