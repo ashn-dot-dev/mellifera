@@ -17,10 +17,10 @@ all: build wasm format check
 bin/mf: build
 
 build:
-	go build -o=bin/ cmd/mf/mf.go
+	go build -trimpath -o=bin/ cmd/mf/mf.go
 
 wasm:
-	GOARCH=wasm GOOS=js go build -o mellifera.wasm cmd/wasm/wasm.go
+	GOARCH=wasm GOOS=js go build -trimpath -o mellifera.wasm cmd/wasm/wasm.go
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" .
 
 install: bin/mf
