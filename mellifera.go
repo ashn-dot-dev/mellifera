@@ -2079,7 +2079,7 @@ type mapData struct {
 
 type Map struct {
 	data  *mapData
-	meta  *Map    // Optional (non-nil implies that this is a typed map)
+	meta  *Map    // Optional
 	name  *string // Optional (non-nil implies that this is a frozen metamap)
 	state containerState
 }
