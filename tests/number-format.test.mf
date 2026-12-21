@@ -54,6 +54,13 @@ println($`(NaN).format("+08.3f") is {repr((NaN).format("+08.3f"))}`);
 
 print("\n");
 
+# Rounding behavior should be half away from zero, and rounding negatives to
+# zero should still display as positive zero.
+println($`(+0.25).format("0.1f") is {repr((+0.25).format("0.1f"))}`);
+println($`(-0.004).format("0.2f") is {repr((-0.004).format("0.2f"))}`);
+
+print("\n");
+
 try { (0).format("#f"); error "unreachable"; } catch err { println($`(0).format("#f") produced the error {repr(err)}`); }
 
 print("\n");
@@ -314,6 +321,9 @@ try { (0).format("+#08"); error "unreachable"; } catch err { println($`(0).forma
 # (+Inf).format("+08.3f") is "    +Inf"
 # (-Inf).format("+08.3f") is "    -Inf"
 # (NaN).format("+08.3f") is "     NaN"
+#
+# (+0.25).format("0.1f") is "0.3"
+# (-0.004).format("0.2f") is "0.00"
 #
 # (0).format("#f") produced the error "# flag not supported for decimal float format, received \"#f\""
 #

@@ -9057,6 +9057,19 @@ func BuiltinNumberIsInteger(ctx *Context) Value {
 	})
 }
 
+func roundWithPrecision(x float64, precision uint) float64 {
+	if math.IsNaN(x) || math.IsInf(x, 0) {
+		return x
+	}
+	factor := math.Pow(10, float64(precision))
+	rounded := math.Round(x*factor) / factor
+	if rounded == 0 {
+		// Normalize +0 and -0 as +0.
+		rounded = +0
+	}
+	return rounded
+}
+
 func BuiltinNumberFormat(ctx *Context) Value {
 	// $1 sign (+): Always show sign.
 	// $2 altf (#): Alternate form => 0b for binary, 0o for octal, 0x for hex
@@ -9072,6 +9085,7 @@ func BuiltinNumberFormat(ctx *Context) Value {
 	// Expected format used for error messages, matching the general shape of
 	// the actual format string, but without the captures and anchors visible.
 	expected := `\+?#?0?\d*(\.\d+)?[fdboxX]`
+	MAX_PRECISION := 1074
 
 	return ctx.NewBuiltin("number::format", []Type{TVal(NUMBER), TVal(STRING)}, func(ctx *Context, arguments []Value) (Value, error) {
 		self := arguments[0].(*Number)
@@ -9158,7 +9172,12 @@ func BuiltinNumberFormat(ctx *Context) Value {
 				if err != nil {
 					return nil, NewError(nil, ctx.NewString(err.Error()))
 				}
-				s = strconv.FormatFloat(self.data, 'f', ndigits, 64)
+				// An IEEE-754 double precision floating point number can have
+				// at most 1074 fractional digits as a subnormal. Clamp the
+				// number of fractional digits to the range [0, 1074].
+				precision := min(MAX_PRECISION, max(0, ndigits))
+				rounded := roundWithPrecision(self.data, uint(precision))
+				s = strconv.FormatFloat(rounded, 'f', precision, 64)
 			} else {
 				s = self.String()
 			}
