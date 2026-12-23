@@ -3,4 +3,4 @@ let f = function() {
 };
 try { f(); } catch err { println($"error: {err}"); }
 ################################################################################
-# error: exceeded maximum function call depth of 512
+# error: exceeded maximum function call depth of 4096
