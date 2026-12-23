@@ -8570,11 +8570,11 @@ func Call(ctx *Context, location *SourceLocation, callable Value, arguments []Va
 func call(ctx *Context, location *SourceLocation, callable Value, arguments []Value) (Value, error) {
 	ctx.callDepth += 1
 	defer func() { ctx.callDepth -= 1 }()
-	// A relatively low function call depth of 512 is used (1) to make error
-	// traces resulting from recursive stack overflow more digestible, and (2)
-	// to gently encourage the use of iteration over recursion since Mellifera
-	// does *not* perform any form of tail call optimization.
-	MAX_CALL_DEPTH := 512
+	// A relatively shallow function call depth is used in order to make error
+	// traces resulting from recursive stack overflow somewhat digestible, and
+	// to gently encourage the use of iteration over recursion given that
+	// Mellifera does *not* perform any form of tail call optimization.
+	MAX_CALL_DEPTH := 4096
 	if ctx.callDepth > MAX_CALL_DEPTH {
 		return nil, NewError(
 			location,
