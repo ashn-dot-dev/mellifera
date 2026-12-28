@@ -282,6 +282,37 @@ let normalized = function(integer) {
     }
     return integer;
 };
+# Mappings from a provided big::format() base to information used during
+# formatting. Declared outside of big::format() to avoid superfluous map
+# allocations with every big::format() invocation.
+let FORMAT_DIGITS_TABLE_LOWER = [
+    "0", "1", "2", "3", "4", "5", "6", "7",
+    "8", "9", "a", "b", "c", "d", "e", "f",
+];
+let FORMAT_DIGITS_TABLE_UPPER = [
+    "0", "1", "2", "3", "4", "5", "6", "7",
+    "8", "9", "A", "B", "C", "D", "E", "F",
+];
+let FORMAT_DIGITS_TABLE_MAPPING = {
+    "b": FORMAT_DIGITS_TABLE_LOWER,
+    "o": FORMAT_DIGITS_TABLE_LOWER,
+    "x": FORMAT_DIGITS_TABLE_LOWER,
+    "X": FORMAT_DIGITS_TABLE_UPPER,
+    "d": FORMAT_DIGITS_TABLE_LOWER,
+};
+let FORMAT_PREFIX_MAPPING = {
+    "b": "0b",
+    "o": "0o",
+    "x": "0x",
+    "X": "0x",
+};
+let FORMAT_RADIX_MAPPING = {
+    "b": 2,
+    "o": 8,
+    "x": 16,
+    "X": 16,
+    "d": 10,
+};
 let big = type {
     .init = function(value) {
         if ty::is(value, big) {
@@ -424,37 +455,12 @@ let big = type {
             if base == "d" {
                 error $`# flag not supported for decimal integer format, received {repr(format)}`;
             }
-            prefix = {
-                "b": "0b",
-                "o": "0o",
-                "x": "0x",
-                "X": "0x",
-            }[base];
+            prefix = FORMAT_PREFIX_MAPPING[base];
         }
 
         # Calculate the individual digits of the string in the requested base.
-        let digits_table_lower = [
-            "0", "1", "2", "3", "4", "5", "6", "7",
-            "8", "9", "a", "b", "c", "d", "e", "f",
-        ];
-        let digits_table_upper = [
-            "0", "1", "2", "3", "4", "5", "6", "7",
-            "8", "9", "A", "B", "C", "D", "E", "F",
-        ];
-        let digits_table = {
-            "b": digits_table_lower,
-            "o": digits_table_lower,
-            "x": digits_table_lower,
-            "X": digits_table_upper,
-            "d": digits_table_lower,
-        }[base];
-        let radix = {
-            "b": 2,
-            "o": 8,
-            "x": 16,
-            "X": 16,
-            "d": 10,
-        }[base];
+        let digits_table = FORMAT_DIGITS_TABLE_MAPPING[base];
+        let radix = FORMAT_RADIX_MAPPING[base];
         let magnitude = big::abs(self);
         let digits = [];
         if magnitude.sign == 0 {
