@@ -333,7 +333,7 @@ let big = type {
                 return result;
             }
             # octal string
-            elif value =~ r`^([+-])?0o([0-7]+)$` {
+            if value =~ r`^([+-])?0o([0-7]+)$` {
                 for digit in $2.bytes() {
                     result = big::mul(result, 8);
                     result = big::add(result, number::init("0o" + digit));
@@ -344,7 +344,7 @@ let big = type {
                 return result;
             }
             # hexadecimal string
-            elif value =~ r`^([+-])?0x([0-9a-fA-F]+)$` {
+            if value =~ r`^([+-])?0x([0-9a-fA-F]+)$` {
                 for digit in $2.bytes() {
                     result = big::mul(result, 16);
                     result = big::add(result, number::init("0x" + digit));
@@ -355,7 +355,7 @@ let big = type {
                 return result;
             }
             # decimal string
-            elif value =~ r`^([+-])?(\d+)$` {
+            if value =~ r`^([+-])?(\d+)$` {
                 for digit in $2.bytes() {
                     result = big::mul(result, 10);
                     result = big::add(result, number::init(digit));
