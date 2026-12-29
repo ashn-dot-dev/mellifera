@@ -1,0 +1,2 @@
+let x = range(1, 5);
+assert(x.into_iterator() == x);

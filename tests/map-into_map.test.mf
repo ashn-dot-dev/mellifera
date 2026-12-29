@@ -1,0 +1,2 @@
+let x = {"abc": 123, "def": 456, "hij": 789};
+assert(x.into_map() == x);

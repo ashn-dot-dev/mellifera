@@ -1,0 +1,2 @@
+let x = [{.key = "abc", .value = 123}, {.key = "def", .value = 456}, {.key = "hij", .value = 789}];
+assert(x.into_map() == {"abc": 123, "def": 456, "hij": 789});

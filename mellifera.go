@@ -529,6 +529,9 @@ func NewContext() *Context {
 		{ctx.NewString("sorted"), ctx.NewNull()},        // deferred instantiation
 		{ctx.NewString("sorted_by"), ctx.NewNull()},     // deferred instantiation
 		{ctx.NewString("into_iterator"), ctx.NewNull()}, // deferred instantiation
+		{ctx.NewString("into_vector"), BuiltinVectorIntoVector(ctx)},
+		{ctx.NewString("into_map"), ctx.NewNull()}, // deferred instantiation
+		{ctx.NewString("into_set"), ctx.NewNull()}, // deferred instantiation
 	})
 	ctx.mapMeta = ctx.NewMetaMapOrPanic("map", []MapPair{
 		{ctx.NewString("init"), BuiltinMapInit(ctx)},
@@ -547,6 +550,9 @@ func NewContext() *Context {
 		{ctx.NewString("pairs"), BuiltinMapPairs(ctx)},
 		{ctx.NewString("union"), ctx.NewNull()},         // deferred instantiation
 		{ctx.NewString("into_iterator"), ctx.NewNull()}, // deferred instantiation
+		{ctx.NewString("into_vector"), ctx.NewNull()},   // deferred instantiation
+		{ctx.NewString("into_map"), BuiltinMapIntoMap(ctx)},
+		{ctx.NewString("into_set"), ctx.NewNull()}, // deferred instantiation
 	})
 	ctx.setMeta = ctx.NewMetaMapOrPanic("set", []MapPair{
 		{ctx.NewString("init"), BuiltinSetInit(ctx)},
@@ -565,6 +571,9 @@ func NewContext() *Context {
 		{ctx.NewString("intersection"), ctx.NewNull()},  // deferred instantiation
 		{ctx.NewString("difference"), ctx.NewNull()},    // deferred instantiation
 		{ctx.NewString("into_iterator"), ctx.NewNull()}, // deferred instantiation
+		{ctx.NewString("into_vector"), ctx.NewNull()},   // deferred instantiation
+		{ctx.NewString("into_map"), ctx.NewNull()},      // deferred instantiation
+		{ctx.NewString("into_set"), BuiltinSetIntoSet(ctx)},
 	})
 	ctx.referenceMeta = ctx.NewMetaMapOrPanic("reference", nil)
 
@@ -710,12 +719,18 @@ func NewContext() *Context {
 	ctx.vectorMeta.data.hmap.insert(ctx.NewString("sorted"), BuiltinVectorSorted(ctx))
 	ctx.vectorMeta.data.hmap.insert(ctx.NewString("sorted_by"), BuiltinVectorSortedBy(ctx))
 	ctx.vectorMeta.data.hmap.insert(ctx.NewString("into_iterator"), BuiltinVectorIntoIterator(ctx))
+	ctx.vectorMeta.data.hmap.insert(ctx.NewString("into_map"), BuiltinVectorIntoMap(ctx))
+	ctx.vectorMeta.data.hmap.insert(ctx.NewString("into_set"), BuiltinVectorIntoSet(ctx))
 	ctx.mapMeta.data.hmap.insert(ctx.NewString("union"), BuiltinMapUnion(ctx))
 	ctx.mapMeta.data.hmap.insert(ctx.NewString("into_iterator"), BuiltinMapIntoIterator(ctx))
+	ctx.mapMeta.data.hmap.insert(ctx.NewString("into_vector"), BuiltinMapIntoVector(ctx))
+	ctx.mapMeta.data.hmap.insert(ctx.NewString("into_set"), BuiltinMapIntoSet(ctx))
 	ctx.setMeta.data.hmap.insert(ctx.NewString("union"), BuiltinSetUnion(ctx))
 	ctx.setMeta.data.hmap.insert(ctx.NewString("intersection"), BuiltinSetIntersection(ctx))
 	ctx.setMeta.data.hmap.insert(ctx.NewString("difference"), BuiltinSetDifference(ctx))
 	ctx.setMeta.data.hmap.insert(ctx.NewString("into_iterator"), BuiltinSetIntoIterator(ctx))
+	ctx.setMeta.data.hmap.insert(ctx.NewString("into_vector"), BuiltinSetIntoVector(ctx))
+	ctx.setMeta.data.hmap.insert(ctx.NewString("into_map"), BuiltinSetIntoMap(ctx))
 	_ = ctx.BaseEnvironment.Set("range", BuiltinRange(ctx))
 
 	return ctx
@@ -8898,6 +8913,9 @@ let iterator = type {
         }
         return accumulator;
     },
+    .into_iterator = function(self) {
+        return self;
+    },
     .into_vector = function(self) {
         return vector::init(self);
     },
@@ -10280,6 +10298,36 @@ return function(self) {
 	})
 }
 
+func BuiltinVectorIntoVector(ctx *Context) Value {
+	return ctx.NewBuiltin("vector::into_vector", []Type{TVal(VECTOR)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return arguments[0].Copy(), nil
+	})
+}
+
+func BuiltinVectorIntoMap(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("vector::into_map", `
+return function(self) {
+	return self.into_iterator().into_map();
+};
+	`)
+
+	return ctx.NewBuiltin("vector::into_map", []Type{TVal(VECTOR)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
+func BuiltinVectorIntoSet(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("vector::into_set", `
+return function(self) {
+	return self.into_iterator().into_set();
+};
+	`)
+
+	return ctx.NewBuiltin("vector::into_set", []Type{TVal(VECTOR)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
 func BuiltinMapInit(ctx *Context) Value {
 	return ctx.NewBuiltin("map::init", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
 		value := arguments[0]
@@ -10696,6 +10744,36 @@ return function(self) {
 	})
 }
 
+func BuiltinMapIntoVector(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("map::into_vector", `
+return function(self) {
+	return self.into_iterator().into_vector();
+};
+	`)
+
+	return ctx.NewBuiltin("map::into_vector", []Type{TVal(MAP)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
+func BuiltinMapIntoMap(ctx *Context) Value {
+	return ctx.NewBuiltin("map::into_map", []Type{TVal(MAP)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return arguments[0].Copy(), nil
+	})
+}
+
+func BuiltinMapIntoSet(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("map::into_set", `
+return function(self) {
+	return self.into_iterator().into_set();
+};
+	`)
+
+	return ctx.NewBuiltin("map::into_set", []Type{TVal(MAP)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
 func BuiltinSetInit(ctx *Context) Value {
 	return ctx.NewBuiltin("set::init", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
 		value := arguments[0]
@@ -11058,6 +11136,36 @@ return function(self) {
 
 	return ctx.NewBuiltin("set::into_iterator", []Type{TVal(SET)}, func(ctx *Context, arguments []Value) (Value, error) {
 		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
+func BuiltinSetIntoVector(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("set::into_vector", `
+return function(self) {
+	return self.into_iterator().into_vector();
+};
+	`)
+
+	return ctx.NewBuiltin("set::into_vector", []Type{TVal(SET)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
+func BuiltinSetIntoMap(ctx *Context) Value {
+	function := ctx.NewValueFromSourceOrPanic("set::into_map", `
+return function(self) {
+	return self.into_iterator().into_map();
+};
+	`)
+
+	return ctx.NewBuiltin("set::into_map", []Type{TVal(SET)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return CallBuiltinFromSource(ctx, function, arguments)
+	})
+}
+
+func BuiltinSetIntoSet(ctx *Context) Value {
+	return ctx.NewBuiltin("set::into_set", []Type{TVal(SET)}, func(ctx *Context, arguments []Value) (Value, error) {
+		return arguments[0].Copy(), nil
 	})
 }
 

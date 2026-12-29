@@ -587,7 +587,6 @@ func evalFile(ctx *mellifera.Context, path string) (mellifera.Value, error) {
 	return evalSource(ctx, string(bytes), &mellifera.SourceLocation{path, 1})
 }
 
-
 func mfenv(w io.Writer) {
 	var err error
 	_, err = fmt.Fprintf(w, "MELLIFERA_DEBUG=%s\n", os.Getenv("MELLIFERA_DEBUG"))
