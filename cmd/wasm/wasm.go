@@ -933,22 +933,22 @@ func main() {
 			}
 
 			if e, ok := err.(mellifera.ParseError); ok && e.Location != nil {
-				fmt.Fprintf(stderr, "[%v, line %v] error: %v\n", e.Location.File, e.Location.Line, err)
+				_, _ = fmt.Fprintf(stderr, "[%v, line %v] error: %v\n", e.Location.File, e.Location.Line, err)
 			} else if e, ok := err.(mellifera.Error); ok {
 				if e.Location != nil {
-					fmt.Fprintf(stderr, "[%v, line %v] error: %v\n", e.Location.File, e.Location.Line, err)
+					_, _ = fmt.Fprintf(stderr, "[%v, line %v] error: %v\n", e.Location.File, e.Location.Line, err)
 				} else {
-					fmt.Fprintf(stderr, "error: %v\n", err)
+					_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
 				}
 				for _, element := range e.Trace {
 					s := fmt.Sprintf("...within %v", element.FuncName)
 					if element.Location != nil {
 						s += fmt.Sprintf(" called from %s, line %v", element.Location.File, element.Location.Line)
 					}
-					fmt.Fprintf(stderr, "%s\n", s)
+					_, _ = fmt.Fprintf(stderr, "%s\n", s)
 				}
 			} else {
-				fmt.Fprintf(stderr, "%v\n", err)
+				_, _ = fmt.Fprintf(stderr, "%v\n", err)
 			}
 		}
 

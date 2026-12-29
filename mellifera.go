@@ -393,20 +393,20 @@ func (e *CombEncoder) writeString(s string) error {
 func (e *CombEncoder) writeIndent(s string) error {
 	if e.Indent != nil {
 		for range e.indentLevel {
-			e.writeString(*e.Indent)
+			_ = e.writeString(*e.Indent)
 		}
 	}
 
-	e.writeString(s)
+	_ = e.writeString(s)
 
 	return e.err
 }
 
 func (e *CombEncoder) writeEndOfLine() error {
 	if e.Indent != nil {
-		e.writeString("\n")
+		_ = e.writeString("\n")
 	} else {
-		e.writeString(e.Separator)
+		_ = e.writeString(e.Separator)
 	}
 
 	return e.err
@@ -1601,30 +1601,30 @@ func (self *Vector) Equal(other Value) bool {
 
 func (self *Vector) CombEncode(e *CombEncoder) error {
 	if self.data == nil || len(self.data.elements) == 0 {
-		e.writeString("[]")
+		_ = e.writeString("[]")
 		return e.err
 	}
 
-	e.writeString("[")
+	_ = e.writeString("[")
 	if e.Indent != nil {
-		e.writeEndOfLine()
+		_ = e.writeEndOfLine()
 	}
 	e.indentLevel += 1
 
 	for i, element := range self.data.elements {
-		e.writeIndent("")
-		element.CombEncode(e)
+		_ = e.writeIndent("")
+		_ = element.CombEncode(e)
 
 		if i != len(self.data.elements)-1 {
-			e.writeString(",")
-			e.writeEndOfLine()
+			_ = e.writeString(",")
+			_ = e.writeEndOfLine()
 		} else if e.Indent != nil {
-			e.writeEndOfLine()
+			_ = e.writeEndOfLine()
 		}
 	}
 
 	e.indentLevel -= 1
-	e.writeIndent("]")
+	_ = e.writeIndent("]")
 
 	return e.err
 }
@@ -2246,35 +2246,35 @@ func (self *Map) Equal(other Value) bool {
 
 func (self *Map) CombEncode(e *CombEncoder) error {
 	if self.data == nil || self.data.hmap.count() == 0 {
-		e.writeString("Map{}")
+		_ = e.writeString("Map{}")
 		return e.err
 	}
 
-	e.writeString("{")
+	_ = e.writeString("{")
 	if e.Indent != nil {
-		e.writeEndOfLine()
+		_ = e.writeEndOfLine()
 	}
 	e.indentLevel += 1
 
 	remaining := self.data.hmap.count()
 	for key, value := range self.data.hmap.entries() {
-		e.writeIndent("")
-		key.CombEncode(e)
-		e.writeString(":")
-		e.writeString(e.Separator)
-		value.CombEncode(e)
+		_ = e.writeIndent("")
+		_ = key.CombEncode(e)
+		_ = e.writeString(":")
+		_ = e.writeString(e.Separator)
+		_ = value.CombEncode(e)
 
 		remaining -= 1
 		if remaining != 0 {
-			e.writeString(",")
-			e.writeEndOfLine()
+			_ = e.writeString(",")
+			_ = e.writeEndOfLine()
 		} else if e.Indent != nil {
-			e.writeEndOfLine()
+			_ = e.writeEndOfLine()
 		}
 	}
 
 	e.indentLevel -= 1
-	e.writeIndent("}")
+	_ = e.writeIndent("}")
 
 	return e.err
 }
@@ -2511,32 +2511,32 @@ func (self *Set) Equal(other Value) bool {
 
 func (self *Set) CombEncode(e *CombEncoder) error {
 	if self.data == nil || self.data.hmap.count() == 0 {
-		e.writeString("Set{}")
+		_ = e.writeString("Set{}")
 		return e.err
 	}
 
-	e.writeString("{")
+	_ = e.writeString("{")
 	if e.Indent != nil {
-		e.writeEndOfLine()
+		_ = e.writeEndOfLine()
 	}
 	e.indentLevel += 1
 
 	remaining := self.data.hmap.count()
 	for element := range self.data.hmap.keys() {
-		e.writeIndent("")
-		element.CombEncode(e)
+		_ = e.writeIndent("")
+		_ = element.CombEncode(e)
 
 		remaining -= 1
 		if remaining != 0 {
-			e.writeString(",")
-			e.writeEndOfLine()
+			_ = e.writeString(",")
+			_ = e.writeEndOfLine()
 		} else if e.Indent != nil {
-			e.writeEndOfLine()
+			_ = e.writeEndOfLine()
 		}
 	}
 
 	e.indentLevel -= 1
-	e.writeIndent("}")
+	_ = e.writeIndent("}")
 
 	return e.err
 }
@@ -11102,14 +11102,20 @@ func BuiltinRepr(ctx *Context) Value {
 
 func BuiltinDump(ctx *Context) Value {
 	return ctx.NewBuiltin("dump", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		fmt.Fprintf(ctx.Stdout, "%v", arguments[0])
+		_, err := fmt.Fprintf(ctx.Stdout, "%v", arguments[0])
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
 
 func BuiltinDumpln(ctx *Context) Value {
 	return ctx.NewBuiltin("dumpln", []Type{TVal(ANY)}, func(ctx *Context, arguments []Value) (Value, error) {
-		fmt.Fprintf(ctx.Stdout, "%v\n", arguments[0])
+		_, err := fmt.Fprintf(ctx.Stdout, "%v\n", arguments[0])
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
@@ -11120,7 +11126,10 @@ func BuiltinPrint(ctx *Context) Value {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(ctx.Stdout, "%s", s.data)
+		_, err = fmt.Fprintf(ctx.Stdout, "%s", s.data)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
@@ -11131,7 +11140,10 @@ func BuiltinPrintln(ctx *Context) Value {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(ctx.Stdout, "%s\n", s.data)
+		_, err = fmt.Fprintf(ctx.Stdout, "%s\n", s.data)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
@@ -11142,7 +11154,10 @@ func BuiltinEprint(ctx *Context) Value {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(ctx.Stderr, "%s", s.data)
+		_, err = fmt.Fprintf(ctx.Stderr, "%s", s.data)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
@@ -11153,7 +11168,10 @@ func BuiltinEprintln(ctx *Context) Value {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(ctx.Stderr, "%s\n", s.data)
+		_, err = fmt.Fprintf(ctx.Stderr, "%s\n", s.data)
+		if err != nil {
+			return nil, NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }

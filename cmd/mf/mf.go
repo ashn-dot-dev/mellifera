@@ -188,7 +188,10 @@ func BuiltinDebug(ctx *mellifera.Context) mellifera.Value {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(ctx.Stderr, "%s", s.Data())
+		_, err = fmt.Fprintf(ctx.Stderr, "%s", s.Data())
+		if err != nil {
+			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
@@ -214,7 +217,10 @@ func BuiltinDebugln(ctx *mellifera.Context) mellifera.Value {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(ctx.Stderr, "%s\n", s.Data())
+		_, err = fmt.Fprintf(ctx.Stderr, "%s\n", s.Data())
+		if err != nil {
+			return nil, mellifera.NewError(nil, ctx.NewString(err.Error()))
+		}
 		return ctx.NewNull(), nil
 	})
 }
@@ -295,7 +301,7 @@ func BuiltinFsWrite(ctx *mellifera.Context) mellifera.Value {
 		if err != nil {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to write file %v (%s)", path, err.Error()))
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		if _, err := f.Write([]byte(data.Data())); err != nil {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to write file %v (%s)", path, err.Error()))
 		}
@@ -315,7 +321,7 @@ func BuiltinFsAppend(ctx *mellifera.Context) mellifera.Value {
 		if err != nil {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to append to file %v (%s)", path, err.Error()))
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		if _, err := f.Write([]byte(data.Data())); err != nil {
 			return nil, mellifera.NewError(nil, ctx.NewStringf("failed to append to file %v (%s)", path, err.Error()))
 		}
@@ -581,15 +587,29 @@ func evalFile(ctx *mellifera.Context, path string) (mellifera.Value, error) {
 	return evalSource(ctx, string(bytes), &mellifera.SourceLocation{path, 1})
 }
 
+
 func mfenv(w io.Writer) {
-	fmt.Fprintf(w, "MELLIFERA_DEBUG=%s\n", os.Getenv("MELLIFERA_DEBUG"))
-	fmt.Fprintf(w, "MELLIFERA_HOME=%s\n", os.Getenv("MELLIFERA_HOME"))
-	fmt.Fprintf(w, "MELLIFERA_SEARCH_PATH=%s\n", os.Getenv("MELLIFERA_SEARCH_PATH"))
+	var err error
+	_, err = fmt.Fprintf(w, "MELLIFERA_DEBUG=%s\n", os.Getenv("MELLIFERA_DEBUG"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
+		os.Exit(1)
+	}
+	_, err = fmt.Fprintf(w, "MELLIFERA_HOME=%s\n", os.Getenv("MELLIFERA_HOME"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
+		os.Exit(1)
+	}
+	_, err = fmt.Fprintf(w, "MELLIFERA_SEARCH_PATH=%s\n", os.Getenv("MELLIFERA_SEARCH_PATH"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
+		os.Exit(1)
+	}
 }
 
 func usage(w io.Writer) {
 	program := os.Args[0]
-	fmt.Fprintf(w, `usage:
+	_, err := fmt.Fprintf(w, `usage:
   %s FILE [ARGS...]
   %s [-c|--command] COMMAND [ARGS...]
 
@@ -600,6 +620,10 @@ options:
   -e, --env         Display the Mellifera environment and exit.
   -h, --help        Display this help text and exit.
 `, program, program)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
+		os.Exit(1)
+	}
 }
 
 func main() {
