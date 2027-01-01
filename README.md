@@ -467,21 +467,32 @@ One of the best ways to help Mellifera is to use the language for your own
 projects and let me know what works and what needs improvement. Is Mellifera
 missing a critical built-in function? Is there a misleading error message that
 could use some attention? Did you find a bug in the interpreter? Let me know by
-creating a [new issue](https://github.com/ashn-dot-dev/mellifera/issues/new)!
+sending me an email at [me@ashn.dev](mailto:me@ashn.dev)!
 
-Want to assist the project through code or documentation contributions? Take a
-look at open issues marked with the
-[help-wanted](https://github.com/ashn-dot-dev/mellifera/issues?q=state%3Aopen%20label%3A%22help-wanted%22)
-label for areas where your help would be particularly appreciated.
+Please submit changesets as plain-text patches via email using either
+[git format-patch](https://git-scm.com/docs/git-format-patch) or
+[git send-email](https://git-scm.com/docs/git-send-email) with
+`[PATCH MELLIFERA]` at the start of the subject line:
+
+```
+# Create 0001-your-commit.patch
+# Send the generated file as an email attachment to me@ashn.dev
+git format-patch --subject-prefix="PATCH MELLIFERA" HEAD~1
+```
+
+```
+# Create 0001-your-commit.patch and send it to me@ashn.dev directly
+git send-email --subject-prefix="PATCH MELLIFERA" --to="me@ashn.dev" HEAD~1
+```
 
 We aim for every commit in the Mellifera repository to be complete and
-self-contained. Before submitting a pull request, please rebase and squash your
+self-contained. Before submitting a patch, please rebase and squash your
 commits into logical units of change. For any non-trivial update, your commit
 messages should contain information about *what* the commit does as well as
 *why* the commit was needed. Examples of good commit messages can be found
-[here](https://github.com/ashn-dot-dev/mellifera/commit/84dd674e2cad88c1b07ef8486b0b2cdb837b9c87)
+[here](https://git.sr.ht/~ashn/mellifera/commit/84dd674e2cad88c1b07ef8486b0b2cdb837b9c87)
 and
-[here](https://github.com/ashn-dot-dev/mellifera/commit/d89231eeabc867cdf2be3f102614255fe217e093).
+[here](https://git.sr.ht/~ashn/mellifera/commit/d89231eeabc867cdf2be3f102614255fe217e093).
 
 ### Strict No LLM / No AI Policy
 
